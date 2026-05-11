@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { SyntaxHighlighter } from '@/components/SyntaxHighLighter/SyntaxHighLighter';
 
 const props = [
   {
@@ -25,7 +26,7 @@ const props = [
   },
   {
     name: 'fontFamily',
-    type: 'string',
+    type: 'GoogleFontFamily',
     required: false,
     default: '"Pacifico"',
     description: 'Google Font family name to use',
@@ -35,14 +36,14 @@ const props = [
     type: 'number | string',
     required: false,
     default: '"72px"',
-    description: 'Size of the text (CSS units supported)',
+    description: 'Size of the text (supports CSS units)',
   },
   {
     name: 'color',
     type: 'string',
     required: false,
     default: '"white"',
-    description: 'Fill color of the text (CSS color values)',
+    description: 'Fill color of the text (CSS color value)',
   },
   {
     name: 'strokeColor',
@@ -60,55 +61,153 @@ const props = [
   },
   {
     name: 'shadow',
+    type: 'boolean | { offsetX?: number; offsetY?: number; blur?: number; color?: string; opacity?: number }',
+    required: false,
+    default: 'false',
+    description: 'Drop shadow effect or custom shadow properties',
+  },
+  {
+    name: 'gradient',
+    type: '{ colors: string[]; direction?: "horizontal" | "vertical" | "diagonal" }',
+    required: false,
+    default: '-',
+    description: 'Applies gradient fill with colors and direction',
+  },
+  {
+    name: 'animation',
+    type: '"none" | "fade" | "slide" | "bounce" | "glow"',
+    required: false,
+    default: '"none"',
+    description: 'Animation effect applied to the text',
+  },
+  {
+    name: 'responsive',
     type: 'boolean',
     required: false,
-    default: 'true',
-    description: 'Whether to apply drop shadow effect',
+    default: 'false',
+    description: 'Adjusts text size responsively to container width',
+  },
+  {
+    name: 'maxWidth',
+    type: 'number | string',
+    required: false,
+    default: '-',
+    description: 'Maximum width for text wrapping (CSS units supported)',
   },
   {
     name: 'className',
     type: 'string',
     required: false,
     default: '""',
-    description: 'Additional CSS classes to apply',
+    description: 'Additional CSS classes for the text container',
+  },
+  {
+    name: 'style',
+    type: 'React.CSSProperties',
+    required: false,
+    default: '-',
+    description: 'Inline CSS styles applied directly to the text',
+  },
+  {
+    name: 'onFontLoad',
+    type: '() => void',
+    required: false,
+    default: '-',
+    description: 'Callback when the font successfully loads',
+  },
+  {
+    name: 'onFontError',
+    type: '(error: unknown) => void',
+    required: false,
+    default: '-',
+    description: 'Callback when font loading fails',
+  },
+  {
+    name: 'fallbackFont',
+    type: 'string',
+    required: false,
+    default: '"sans-serif"',
+    description: 'Fallback font used if Google Font fails',
+  },
+  {
+    name: 'letterSpacing',
+    type: 'number | string',
+    required: false,
+    default: '0',
+    description: 'Spacing between letters (CSS units supported)',
+  },
+  {
+    name: 'lineHeight',
+    type: 'number | string',
+    required: false,
+    default: 'normal',
+    description: 'Line height for text (CSS units supported)',
+  },
+  {
+    name: 'textTransform',
+    type: '"none" | "uppercase" | "lowercase" | "capitalize"',
+    required: false,
+    default: '"none"',
+    description: 'Controls capitalization style of the text',
+  },
+  {
+    name: 'opacity',
+    type: 'number',
+    required: false,
+    default: '1',
+    description: 'Opacity level of the text (0 to 1)',
+  },
+  {
+    name: 'rotation',
+    type: 'number',
+    required: false,
+    default: '0',
+    description: 'Rotation angle for the text in degrees',
+  },
+  {
+    name: 'skew',
+    type: '{ x?: number; y?: number }',
+    required: false,
+    default: '-',
+    description: 'Skews the text along X and/or Y axis',
   },
 ];
 
 const examples = [
   {
     title: 'Basic Text',
-    code: `<TextStyle>
+    code: `<CreativeText>
   Hello World
-</TextStyle>`,
+</CreativeText>`,
     description: 'Simple text with default styling',
   },
   {
     title: 'Custom Font',
-    code: `<TextStyle fontFamily="Righteous">
+    code: `<CreativeText fontFamily="Righteous">
   Custom Font
-</TextStyle>`,
+</CreativeText>`,
     description: 'Using a different Google Font',
   },
   {
     title: 'Colorful Text',
-    code: `<TextStyle
+    code: `<CreativeText
   color="#ff6b6b"
   strokeColor="#4ecdc4"
   strokeWidth={6}
 >
   Colorful Text
-</TextStyle>`,
+</CreativeText>`,
     description: 'Custom colors and stroke width',
   },
   {
     title: 'Large Text',
-    code: `<TextStyle
+    code: `<CreativeText
   fontSize="120px"
   fontFamily="Bungee"
   shadow={false}
 >
   BIG TEXT
-</TextStyle>`,
+</CreativeText>`,
     description: 'Large text without shadow',
   },
 ];
@@ -122,13 +221,13 @@ export function APIReferencePage() {
             API Reference
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-            Complete documentation for the TextStyle component
+            Complete documentation for the CreativeText component
           </p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>TextStyle Component</CardTitle>
+            <CardTitle>CreativeText Component</CardTitle>
             <CardDescription>
               The main component for creating stylized text with SVG rendering
             </CardDescription>
@@ -137,16 +236,15 @@ export function APIReferencePage() {
             <div className="space-y-6">
               <div>
                 <h3 className="text-lg font-semibold mb-3">Import</h3>
-                <div className="bg-muted rounded-lg p-4">
-                  <code className="text-sm">
-                    import TextStyle from 'react-creative-text';
-                  </code>
-                </div>
+                <SyntaxHighlighter
+                  language="tsx"
+                  code={` import { CreativeText } from 'react-creative-text';`}
+                />
               </div>
 
               <div>
                 <h3 className="text-lg font-semibold mb-3">Props</h3>
-                <div className="rounded-lg border">
+                <div className="rounded-lg border-border">
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -206,20 +304,56 @@ export function APIReferencePage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="bg-muted rounded-lg p-4">
-              <pre className="text-sm overflow-x-auto">
-                <code>{`interface TextStyleProps {
+            <SyntaxHighlighter
+              language="tsx"
+              code={`export type GoogleFontFamily = (typeof googleFontFamilies)[number];
+export type DirectionType = 'horizontal' | 'vertical' | 'diagonal';
+export type AnimationType = 'none' | 'fade' | 'slide' | 'bounce' | 'glow';
+export type TextTransformType =
+  | 'none'
+  | 'uppercase'
+  | 'lowercase'
+  | 'capitalize';
+
+export interface CreativeTextProps {
   children: string;
-  fontFamily?: string;
+  fontFamily?: GoogleFontFamily;
   fontSize?: number | string;
   color?: string;
   strokeColor?: string;
   strokeWidth?: number;
-  shadow?: boolean;
+  shadow?:
+    | boolean
+    | {
+        offsetX?: number;
+        offsetY?: number;
+        blur?: number;
+        color?: string;
+        opacity?: number;
+      };
+  gradient?: {
+    colors: string[];
+    direction?: DirectionType;
+  };
+  animation?: AnimationType;
+  responsive?: boolean;
+  maxWidth?: number | string;
   className?: string;
-}`}</code>
-              </pre>
-            </div>
+  style?: React.CSSProperties;
+  onFontLoad?: () => void;
+  onFontError?: (error: unknown) => void;
+  fallbackFont?: string;
+  letterSpacing?: number | string;
+  lineHeight?: number | string;
+  textTransform?: TextTransformType;
+  opacity?: number;
+  rotation?: number;
+  skew?: {
+    x?: number;
+    y?: number;
+  };
+}`}
+            />
           </CardContent>
         </Card>
 
@@ -231,11 +365,7 @@ export function APIReferencePage() {
                 <CardDescription>{example.description}</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="bg-muted rounded-lg p-4">
-                  <pre className="text-sm overflow-x-auto">
-                    <code>{example.code}</code>
-                  </pre>
-                </div>
+                <SyntaxHighlighter language="tsx" code={example.code} />
               </CardContent>
             </Card>
           ))}

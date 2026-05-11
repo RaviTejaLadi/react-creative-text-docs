@@ -1,0 +1,17 @@
+export const popularFonts = [
+  'Righteous',
+  'Fredoka One',
+  'Pacifico',
+  'Bungee',
+  'Playfair Display',
+  'Orbitron',
+  'Comfortaa',
+  'Quicksand',
+  'Bangers',
+  'Lobster',
+  'Oswald',
+  'Raleway',
+  'Roboto',
+  'Open Sans',
+  'Lato',
+];

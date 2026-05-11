@@ -16,13 +16,16 @@ import { ExamplesPage } from '@/pages/examples';
 import { useSearch } from './context/useSearch';
 import { Input } from './components/ui/input';
 import { Search } from 'lucide-react';
+import MITLicensePage from './pages/MITLicensePage';
+import Faqs from './pages/Faqs';
 
 function AppContent() {
   const { isOpen, setIsOpen, searchResults, searchQuery, setSearchQuery } =
     useSearch();
   const navigate = useNavigate();
   return (
-    <div className="w-full bg-background">
+    <div className="relative w-full min-h-screen">
+      <div className="grain" aria-hidden="true" />
       <Navigation />
       <main>
         <Routes>
@@ -30,6 +33,8 @@ function AppContent() {
           <Route path="/getting-started" element={<GettingStartedPage />} />
           <Route path="/api-reference" element={<APIReferencePage />} />
           <Route path="/examples" element={<ExamplesPage />} />
+          <Route path="/license" element={<MITLicensePage />} />
+          <Route path="/faqs" element={<Faqs />} />
         </Routes>
       </main>
 

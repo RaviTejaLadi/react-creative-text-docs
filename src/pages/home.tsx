@@ -1,7 +1,5 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Download, Star, Zap, Palette, Code } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ChevronRight, Download, Zap, Palette, Code } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -9,19 +7,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import TextStyle from '@/components/text-style-demo';
-
-const googleFontFamilies = [
-  'Pacifico',
-  'Fredoka One',
-  'Righteous',
-  'Monoton',
-  'Creepster',
-  'Bungee',
-  'Shadows Into Light',
-  'Permanent Marker',
-];
+import EnhancedInteractiveDemo from '../features/Playground/components/EnhancedInteractiveDemo';
+import { Button } from '@/components/ui/button';
+import { SyntaxHighlighter } from '@/components/SyntaxHighLighter/SyntaxHighLighter';
+import { CreativeText } from 'react-creative-text';
 
 const features = [
   {
@@ -42,8 +31,6 @@ const features = [
 ];
 
 export function HomePage() {
-  const [selectedFont, setSelectedFont] = useState('Pacifico');
-
   return (
     <div className="flex flex-col min-h-screen w-full">
       {/* Hero Section */}
@@ -51,11 +38,6 @@ export function HomePage() {
         <div className="absolute inset-0 bg-black/20" />
         <div className="container relative mx-auto px-4 py-24 sm:px-6 lg:px-8">
           <div className="text-center">
-            <Badge variant="secondary" className="mb-4">
-              <Star className="mr-1 h-3 w-3" />
-              React Creative Text v1.0.0
-            </Badge>
-
             <h1 className="text-5xl font-bold tracking-tight text-white sm:text-7xl">
               Create Stunning
               <span className="block bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">
@@ -69,58 +51,27 @@ export function HomePage() {
               fonts and more.
             </p>
 
-            <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" asChild>
-                <Link to="/getting-started">
+            <div className="mt-10 flex  sm:flex-row gap-4 justify-center">
+              <Button size="lg">
+                <Link to="/getting-started" className="flex items-center gap-2">
                   Get Started
                   <ChevronRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
               <Button size="lg" variant="outline">
-                <Download className="mr-2 h-4 w-4" />
-                npm install react-creative-text
+                <Link
+                  to="https://www.npmjs.com/package/react-creative-text?activeTab=readme"
+                  target="_blank"
+                  className="flex items-center gap-2"
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  npm install react-creative-text
+                </Link>
               </Button>
             </div>
           </div>
-
           {/* Interactive Demo */}
-          <div className="mt-16">
-            <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold text-white mb-2">
-                Interactive Demo
-              </h2>
-              <p className="text-gray-300">Try different Google Fonts</p>
-            </div>
-
-            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-8 border border-white/20">
-              <div className="mb-6 text-center">
-                <TextStyle
-                  fontFamily={selectedFont}
-                  fontSize="60px"
-                  color="white"
-                  strokeColor="rgba(0,0,0,0.8)"
-                  strokeWidth={4}
-                  shadow={true}
-                >
-                  Creative Text
-                </TextStyle>
-              </div>
-
-              <div className="flex flex-wrap gap-2 justify-center">
-                {googleFontFamilies.map((font) => (
-                  <Button
-                    key={font}
-                    variant={selectedFont === font ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => setSelectedFont(font)}
-                    className="text-xs"
-                  >
-                    {font}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          </div>
+          <EnhancedInteractiveDemo />
         </div>
       </section>
 
@@ -172,18 +123,14 @@ export function HomePage() {
 
           <div className="mt-12 max-w-4xl mx-auto">
             <Card>
-              <CardHeader>
-                <CardTitle className="text-sm font-mono">
-                  Example Usage
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <pre className="text-sm overflow-x-auto">
-                  <code className="text-muted-foreground">{`import TextStyle from 'react-creative-text';
+              <CardContent className="p-2">
+                <SyntaxHighlighter
+                  language="tsx"
+                  code={`import { CreativeText } from 'react-creative-text';
 
 function App() {
   return (
-    <TextStyle
+    <CreativeText
       fontFamily="Pacifico"
       fontSize="72px"
       color="white"
@@ -192,10 +139,10 @@ function App() {
       shadow={true}
     >
       Beautiful Text
-    </TextStyle>
+    </CreativeText>
   );
-}`}</code>
-                </pre>
+}`}
+                />
               </CardContent>
             </Card>
           </div>
@@ -219,6 +166,13 @@ function App() {
               </Link>
             </Button>
           </div>
+        </div>
+        <div className="mt-8 text-center">
+          <p className="text-sm text-white">
+            Built with React, Typescript, CSS, and creative passion ✨
+            <br />
+            Experiment, create, and bring your text to life!
+          </p>
         </div>
       </section>
     </div>

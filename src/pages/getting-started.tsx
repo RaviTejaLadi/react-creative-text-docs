@@ -1,5 +1,3 @@
-import { Copy } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
@@ -9,12 +7,7 @@ import {
 } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { toast } from 'sonner';
-
-const copyToClipboard = (text: string) => {
-  navigator.clipboard.writeText(text);
-  toast.success('Copied to clipboard!');
-};
+import { SyntaxHighlighter } from '@/components/SyntaxHighLighter/SyntaxHighLighter';
 
 export function GettingStartedPage() {
   return (
@@ -44,48 +37,22 @@ export function GettingStartedPage() {
                 <TabsTrigger value="pnpm">pnpm</TabsTrigger>
               </TabsList>
               <TabsContent value="npm" className="space-y-2">
-                <div className="flex items-center justify-between bg-muted rounded-lg p-4">
-                  <code className="text-sm">
-                    npm install react-creative-text
-                  </code>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() =>
-                      copyToClipboard('npm install react-creative-text')
-                    }
-                  >
-                    <Copy className="h-4 w-4" />
-                  </Button>
-                </div>
+                <SyntaxHighlighter
+                  language="tsx"
+                  code={` npm install react-creative-text`}
+                />
               </TabsContent>
               <TabsContent value="yarn" className="space-y-2">
-                <div className="flex items-center justify-between bg-muted rounded-lg p-4">
-                  <code className="text-sm">yarn add react-creative-text</code>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() =>
-                      copyToClipboard('yarn add react-creative-text')
-                    }
-                  >
-                    <Copy className="h-4 w-4" />
-                  </Button>
-                </div>
+                <SyntaxHighlighter
+                  language="tsx"
+                  code={`yarn add react-creative-text`}
+                />
               </TabsContent>
               <TabsContent value="pnpm" className="space-y-2">
-                <div className="flex items-center justify-between bg-muted rounded-lg p-4">
-                  <code className="text-sm">pnpm add react-creative-text</code>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() =>
-                      copyToClipboard('pnpm add react-creative-text')
-                    }
-                  >
-                    <Copy className="h-4 w-4" />
-                  </Button>
-                </div>
+                <SyntaxHighlighter
+                  language="tsx"
+                  code={`pnpm add react-creative-text`}
+                />
               </TabsContent>
             </Tabs>
           </CardContent>
@@ -95,42 +62,30 @@ export function GettingStartedPage() {
           <CardHeader>
             <CardTitle>Basic Usage</CardTitle>
             <CardDescription>
-              Import and use the TextStyle component in your React application
+              Import and use the CreativeText component in your React
+              application
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-medium">Import the component</h4>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() =>
-                    copyToClipboard(
-                      "import TextStyle from 'react-creative-text';"
-                    )
-                  }
-                >
-                  <Copy className="h-4 w-4" />
-                </Button>
               </div>
-              <div className="bg-muted rounded-lg p-4">
-                <code className="text-sm">
-                  import TextStyle from 'react-creative-text';
-                </code>
-              </div>
+              <SyntaxHighlighter
+                language="tsx"
+                code={` import  CreativeText  from 'react-creative-text';`}
+              />
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-medium">Use in your component</h4>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() =>
-                    copyToClipboard(`function App() {
+              </div>
+              <SyntaxHighlighter
+                language="tsx"
+                code={`function App() {
   return (
-    <TextStyle
+    <CreativeText
       fontFamily="Pacifico"
       fontSize="72px"
       color="white"
@@ -139,32 +94,10 @@ export function GettingStartedPage() {
       shadow={true}
     >
       Hello World!
-    </TextStyle>
+    </CreativeText>
   );
-}`)
-                  }
-                >
-                  <Copy className="h-4 w-4" />
-                </Button>
-              </div>
-              <div className="bg-muted rounded-lg p-4">
-                <pre className="text-sm overflow-x-auto">
-                  <code>{`function App() {
-  return (
-    <TextStyle
-      fontFamily="Pacifico"
-      fontSize="72px"
-      color="white"
-      strokeColor="black"
-      strokeWidth={8}
-      shadow={true}
-    >
-      Hello World!
-    </TextStyle>
-  );
-}`}</code>
-                </pre>
-              </div>
+}`}
+              />
             </div>
           </CardContent>
         </Card>

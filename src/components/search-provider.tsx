@@ -22,7 +22,7 @@ export const SearchContext = createContext<SearchContextType | undefined>(
 
 const mockData: SearchResult[] = [
   {
-    title: 'TextStyle Component',
+    title: 'CreativeText Component',
     description: 'Main component for creating stylized text with SVG',
     path: '/api-reference',
     section: 'Components',
@@ -47,7 +47,7 @@ const mockData: SearchResult[] = [
   },
   {
     title: 'Basic Usage',
-    description: 'Simple example of using the TextStyle component',
+    description: 'Simple example of using the CreativeText component',
     path: '/examples',
     section: 'Examples',
   },
