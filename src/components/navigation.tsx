@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Moon, Sun, Search, Menu, X } from 'lucide-react';
+import { Search, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useTheme } from '@/components/theme-provider';
 import { cn } from '@/lib/utils';
 import { useSearch } from '@/context/useSearch';
 import { GitHubLogoIcon } from '@radix-ui/react-icons';
@@ -17,7 +16,6 @@ const navItems = [
 ];
 
 export function Navigation() {
-  const { theme, setTheme } = useTheme();
   const { setIsOpen } = useSearch();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

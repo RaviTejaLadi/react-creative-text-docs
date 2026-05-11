@@ -10,7 +10,6 @@ import {
 import EnhancedInteractiveDemo from '../features/Playground/components/EnhancedInteractiveDemo';
 import { Button } from '@/components/ui/button';
 import { SyntaxHighlighter } from '@/components/SyntaxHighLighter/SyntaxHighLighter';
-import { CreativeText } from 'react-creative-text';
 
 const features = [
   {

@@ -48,11 +48,7 @@ export const PreviewDialog = memo(
 
           <div className="space-y-2">
             <div className="max-h-[200px] overflow-auto rounded-lg border bg-muted/60 p-2 md:max-h-[unset] md:min-h-[200px]">
-              <SyntaxHighlighter
-                language="tsx"
-                copy
-                code={example.code}
-              />
+              <SyntaxHighlighter language="tsx" code={example.code} />
             </div>
           </div>
         </div>
