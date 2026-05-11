@@ -43,10 +43,10 @@ export function Navigation() {
   return (
     <header
       className={cn(
-        'sticky top-0 z-50 w-full border-b transition-all duration-200 backdrop-blur-sm',
+        'sticky top-0 z-50 w-full border-b transition-all duration-300',
         scrolled
-          ? 'bg-background/90 border-border/50 shadow-sm'
-          : 'bg-background/70 border-transparent'
+          ? 'bg-background/70 border-border/60 backdrop-blur-xl shadow-soft'
+          : 'bg-background/40 border-transparent backdrop-blur-md'
       )}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -58,7 +58,7 @@ export function Navigation() {
                 alt="Logo"
                 className="h-8 w-8 transition-transform group-hover:scale-110"
               />
-              <span className="font-bold text-xl bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+              <span className="font-display font-bold text-xl text-gradient tracking-tight">
                 React Creative Text
               </span>
             </Link>
