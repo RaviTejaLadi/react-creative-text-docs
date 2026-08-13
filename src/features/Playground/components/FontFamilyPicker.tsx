@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronsUpDown } from 'lucide-react';
-import { Label } from '@/components/ui/label';
 import {
   Popover,
   PopoverContent,
@@ -103,67 +102,67 @@ export const FontFamilyPicker: React.FC<FontFamilyPickerProps> = ({
   };
 
   return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>Font family</Label>
-      <Popover
-        modal={false}
-        open={open}
-        onOpenChange={(next) => {
-          setOpen(next);
-          if (!next) setQuery('');
-        }}
-      >
-        <PopoverTrigger asChild>
-          <button
-            id={id}
-            type="button"
-            role="combobox"
-            aria-expanded={open}
-            className="flex h-11 w-full items-center justify-between rounded-md border border-border/45 bg-background/85 px-3 text-sm shadow-sm outline-none transition-colors hover:bg-accent/40 focus-visible:ring-1 focus-visible:ring-ring"
-          >
-            <span
-              className="truncate"
-              style={{ fontFamily: `"${value}", sans-serif` }}
-            >
-              {value}
-            </span>
-            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-          </button>
-        </PopoverTrigger>
-        <PopoverContent
-          align="start"
-          side="bottom"
-          className="w-[var(--radix-popover-trigger-width)] min-w-[16rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border-border/45 bg-popover/95 p-0 shadow-xl backdrop-blur-sm supports-[backdrop-filter]:bg-popover/90"
+    <Popover
+      modal={false}
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setQuery('');
+      }}
+    >
+      <PopoverTrigger asChild>
+        <button
+          id={id}
+          type="button"
+          role="combobox"
+          aria-expanded={open}
+          aria-label="Font family"
+          className="flex h-9 w-full items-center justify-between rounded-md border border-border/50 bg-transparent px-3 text-sm shadow-sm outline-none transition-colors hover:bg-accent/40 focus-visible:ring-1 focus-visible:ring-ring"
         >
-          <Command shouldFilter={false} className="bg-transparent">
-            <CommandInput
-              value={query}
-              onValueChange={setQuery}
-              placeholder="Search 1000+ Google Fonts"
-              autoFocus
-              className="h-11"
-            />
-            <CommandList className="max-h-72 p-1">
-              {popular.length === 0 && rest.length === 0 ? (
-                <CommandEmpty>No font found.</CommandEmpty>
-              ) : (
-                <>
-                  {popular.length > 0 && (
-                    <CommandGroup heading={query.trim() ? 'Popular matches' : 'Popular'}>
-                      {popular.map(renderFontOption)}
-                    </CommandGroup>
-                  )}
-                  {rest.length > 0 && (
-                    <CommandGroup heading="Google Fonts">
-                      {rest.map(renderFontOption)}
-                    </CommandGroup>
-                  )}
-                </>
-              )}
-            </CommandList>
-          </Command>
-        </PopoverContent>
-      </Popover>
-    </div>
+          <span
+            className="truncate"
+            style={{ fontFamily: `"${value}", sans-serif` }}
+          >
+            {value}
+          </span>
+          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        side="bottom"
+        className="w-[var(--radix-popover-trigger-width)] min-w-[16rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border-border/45 bg-popover/95 p-0 shadow-xl backdrop-blur-sm supports-[backdrop-filter]:bg-popover/90"
+      >
+        <Command shouldFilter={false} className="bg-transparent">
+          <CommandInput
+            value={query}
+            onValueChange={setQuery}
+            placeholder="Search 1000+ Google Fonts"
+            autoFocus
+            className="h-11"
+          />
+          <CommandList className="max-h-72 p-1">
+            {popular.length === 0 && rest.length === 0 ? (
+              <CommandEmpty>No font found.</CommandEmpty>
+            ) : (
+              <>
+                {popular.length > 0 && (
+                  <CommandGroup
+                    heading={query.trim() ? 'Popular matches' : 'Popular'}
+                  >
+                    {popular.map(renderFontOption)}
+                  </CommandGroup>
+                )}
+                {rest.length > 0 && (
+                  <CommandGroup heading="Google Fonts">
+                    {rest.map(renderFontOption)}
+                  </CommandGroup>
+                )}
+              </>
+            )}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 };

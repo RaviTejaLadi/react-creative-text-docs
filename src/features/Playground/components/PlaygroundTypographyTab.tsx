@@ -1,5 +1,5 @@
 import React from 'react';
-import { FieldLabel, FieldSlider } from '@/components/fields';
+import { ControlField, NumberSlider } from './ControlPrimitives';
 import { FontFamilyPicker } from './FontFamilyPicker';
 import { OptionPills } from './OptionPills';
 import type { PlaygroundTextProps } from '../playground-types';
@@ -37,25 +37,54 @@ export const PlaygroundTypographyTab: React.FC<
   lineHeight,
   setLineHeight,
 }) => (
-  <div className="space-y-6">
-    <FontFamilyPicker value={fontFamily} onChange={setFontFamily} />
+  <div className="grid min-w-0 gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
+    <ControlField label="Font family" htmlFor="playground-font-family">
+      <FontFamilyPicker
+        id="playground-font-family"
+        value={fontFamily}
+        onChange={setFontFamily}
+      />
+    </ControlField>
 
-    <div className="space-y-2">
-      <FieldLabel>
-        Font size:{' '}
-        <span className="tabular-nums text-foreground">{fontSize}px</span>
-      </FieldLabel>
-      <FieldSlider
+    <ControlField label="Font size" value={`${fontSize}px`}>
+      <NumberSlider
+        aria-label="Font size"
         value={fontSize}
-        onChange={(e) => setFontSize(Number(e.target.value))}
+        onChange={setFontSize}
         min={16}
         max={200}
         step={2}
       />
-    </div>
+    </ControlField>
 
-    <div className="space-y-2">
-      <FieldLabel>Text transform</FieldLabel>
+    <ControlField
+      label="Letter spacing"
+      value={letterSpacing === 'normal' ? 'normal' : letterSpacing}
+    >
+      <NumberSlider
+        aria-label="Letter spacing"
+        value={letterSpacingToNumber(letterSpacing)}
+        onChange={(value) =>
+          setLetterSpacing(value === 0 ? 'normal' : `${value}px`)
+        }
+        min={-3}
+        max={20}
+        step={1}
+      />
+    </ControlField>
+
+    <ControlField label="Line height" value={lineHeight.toFixed(1)}>
+      <NumberSlider
+        aria-label="Line height"
+        value={lineHeight}
+        onChange={setLineHeight}
+        min={0.8}
+        max={2.5}
+        step={0.1}
+      />
+    </ControlField>
+
+    <ControlField label="Text transform" className="sm:col-span-2">
       <OptionPills
         aria-label="Text transform"
         value={textTransform}
@@ -67,39 +96,6 @@ export const PlaygroundTypographyTab: React.FC<
           { value: 'capitalize', label: 'Title' },
         ]}
       />
-    </div>
-
-    <div className="space-y-2">
-      <FieldLabel>
-        Letter spacing:{' '}
-        <span className="tabular-nums text-foreground">
-          {letterSpacing === 'normal' ? 'Normal' : letterSpacing}
-        </span>
-      </FieldLabel>
-      <FieldSlider
-        value={letterSpacingToNumber(letterSpacing)}
-        onChange={(e) => {
-          const value = Number(e.target.value);
-          setLetterSpacing(value === 0 ? 'normal' : `${value}px`);
-        }}
-        min={-3}
-        max={20}
-        step={1}
-      />
-    </div>
-
-    <div className="space-y-2">
-      <FieldLabel>
-        Line height:{' '}
-        <span className="tabular-nums text-foreground">{lineHeight}</span>
-      </FieldLabel>
-      <FieldSlider
-        value={lineHeight}
-        onChange={(e) => setLineHeight(Number(e.target.value))}
-        min={0.8}
-        max={2.5}
-        step={0.1}
-      />
-    </div>
+    </ControlField>
   </div>
 );

@@ -1,6 +1,6 @@
 import React from 'react';
-import { Sparkles } from 'lucide-react';
-import { Badge, Card, CardContent, CardHeader, CardTitle } from 'kalki-ui';
+import { Check } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import type { StylePreset } from '../playground-types';
 
 interface StylePresetsSectionProps {
@@ -14,39 +14,35 @@ export const StylePresetsSection: React.FC<StylePresetsSectionProps> = ({
   activeName,
   onApply,
 }) => (
-  <Card className="mb-6 min-w-0 border-border/45 bg-card/90 shadow-none">
-    <CardHeader className="border-b border-border/35 bg-muted/20 pb-4">
-      <CardTitle className="flex items-center gap-2 text-lg font-semibold">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
-          <Sparkles className="h-5 w-5" aria-hidden />
-        </span>
-        Style presets
-      </CardTitle>
-      <p className="text-sm text-muted-foreground">
-        One tap applies a curated look; you can still fine-tune every value.
-      </p>
-    </CardHeader>
-    <CardContent className="pt-5">
-      <div className="flex flex-wrap gap-2">
-        {presets.map((preset) => (
-          <Badge
+  <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+      Presets
+    </span>
+    <div
+      role="group"
+      aria-label="Style presets"
+      className="-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 pb-1"
+    >
+      {presets.map((preset) => {
+        const active = activeName === preset.name;
+        return (
+          <button
             key={preset.name}
-            variant={activeName === preset.name ? 'primary' : 'secondary'}
-            className="cursor-pointer border border-transparent px-3 py-1.5 text-sm font-medium transition-all hover:border-primary/40 hover:bg-primary hover:text-primary-foreground"
+            type="button"
+            aria-pressed={active}
             onClick={() => onApply(preset)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onApply(preset);
-              }
-            }}
-            role="button"
-            tabIndex={0}
+            className={cn(
+              'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+              active
+                ? 'border-primary/40 bg-primary/15 text-primary'
+                : 'border-border/50 bg-background/40 text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+            )}
           >
+            {active && <Check className="h-3.5 w-3.5" aria-hidden />}
             {preset.name}
-          </Badge>
-        ))}
-      </div>
-    </CardContent>
-  </Card>
+          </button>
+        );
+      })}
+    </div>
+  </div>
 );
