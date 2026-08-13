@@ -1,19 +1,16 @@
 import {
+  Badge,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import {
   Table,
   TableBody,
   TableCell,
   TableHead,
-  TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from 'kalki-ui';
 import { SyntaxHighlighter } from '@/components/SyntaxHighLighter/SyntaxHighLighter';
 
 const props = [
@@ -214,18 +211,18 @@ const examples = [
 
 export function APIReferencePage() {
   return (
-    <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8 max-w-6xl">
-      <div className="space-y-8">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+    <div className="container max-w-6xl py-10 sm:py-12">
+      <div className="space-y-6 sm:space-y-8">
+        <div className="max-w-2xl">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
             API Reference
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
+          <p className="mt-3 text-base text-muted-foreground sm:mt-4 sm:text-lg">
             Complete documentation for the CreativeText component
           </p>
         </div>
 
-        <Card>
+        <Card className="docs-card overflow-hidden">
           <CardHeader>
             <CardTitle>CreativeText Component</CardTitle>
             <CardDescription>
@@ -244,34 +241,33 @@ export function APIReferencePage() {
 
               <div>
                 <h3 className="text-lg font-semibold mb-3">Props</h3>
-                <div className="rounded-lg border-border">
-                  <Table>
-                    <TableHeader>
+                <Table>
+                    <TableHead>
                       <TableRow>
-                        <TableHead>Prop</TableHead>
-                        <TableHead>Type</TableHead>
-                        <TableHead>Required</TableHead>
-                        <TableHead>Default</TableHead>
-                        <TableHead>Description</TableHead>
+                        <TableCell isHeader>Prop</TableCell>
+                        <TableCell isHeader>Type</TableCell>
+                        <TableCell isHeader>Required</TableCell>
+                        <TableCell isHeader>Default</TableCell>
+                        <TableCell isHeader>Description</TableCell>
                       </TableRow>
-                    </TableHeader>
+                    </TableHead>
                     <TableBody>
                       {props.map((prop) => (
                         <TableRow key={prop.name}>
-                          <TableCell className="font-mono font-medium">
+                          <TableCell className="font-mono font-medium text-foreground">
                             {prop.name}
                           </TableCell>
                           <TableCell>
                             <Badge
                               variant="outline"
-                              className="font-mono text-xs"
+                              className="max-w-[12rem] whitespace-normal break-all font-mono text-xs sm:max-w-none"
                             >
                               {prop.type}
                             </Badge>
                           </TableCell>
                           <TableCell>
                             {prop.required ? (
-                              <Badge variant="destructive" className="text-xs">
+                              <Badge variant="danger" className="text-xs">
                                 Required
                               </Badge>
                             ) : (
@@ -290,13 +286,12 @@ export function APIReferencePage() {
                       ))}
                     </TableBody>
                   </Table>
-                </div>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="docs-card overflow-hidden">
           <CardHeader>
             <CardTitle>TypeScript Interface</CardTitle>
             <CardDescription>
@@ -359,7 +354,7 @@ export interface CreativeTextProps {
 
         <div className="grid gap-6 md:grid-cols-2">
           {examples.map((example, index) => (
-            <Card key={index}>
+            <Card key={index} className="docs-card min-w-0 overflow-hidden">
               <CardHeader>
                 <CardTitle className="text-lg">{example.title}</CardTitle>
                 <CardDescription>{example.description}</CardDescription>
@@ -371,7 +366,7 @@ export interface CreativeTextProps {
           ))}
         </div>
 
-        <Card>
+        <Card className="docs-card">
           <CardHeader>
             <CardTitle>Font Loading</CardTitle>
             <CardDescription>

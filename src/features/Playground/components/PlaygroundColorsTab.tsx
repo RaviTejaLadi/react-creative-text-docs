@@ -1,17 +1,13 @@
 import React from 'react';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
-import { Slider } from '@/components/ui/slider';
-import { Switch } from '@/components/ui/switch';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  FieldInput,
+  FieldLabel,
+  FieldSlider,
+  FieldSwitch,
+} from '@/components/fields';
 import type { GradientConfig } from '../playground-types';
 import { setGradientFirstStop, setGradientLastStop } from '../playground-gradient-utils';
+import { OptionPills } from './OptionPills';
 
 interface PlaygroundColorsTabProps {
   color: string;
@@ -32,16 +28,16 @@ export const PlaygroundColorsTab: React.FC<PlaygroundColorsTabProps> = ({
 }) => (
   <div className="space-y-6">
     <div className="space-y-2">
-      <Label className="text-sm font-medium">Solid text color</Label>
+      <FieldLabel>Solid text color</FieldLabel>
       <div className="flex gap-2">
-        <Input
+        <FieldInput
           type="color"
           value={color.length === 7 ? color : '#ffffff'}
           onChange={(e) => setColor(e.target.value)}
-          className="h-11 w-14 shrink-0 cursor-pointer rounded-md border p-1"
+          className="h-11 w-14 shrink-0 cursor-pointer p-1"
           aria-label="Pick text color"
         />
-        <Input
+        <FieldInput
           type="text"
           value={color}
           onChange={(e) => {
@@ -50,7 +46,7 @@ export const PlaygroundColorsTab: React.FC<PlaygroundColorsTabProps> = ({
               setColor(value);
             }
           }}
-          className="h-11 flex-1 font-mono text-sm"
+          className="h-11 flex-1 font-mono"
           placeholder="#ffffff"
         />
       </div>
@@ -58,14 +54,12 @@ export const PlaygroundColorsTab: React.FC<PlaygroundColorsTabProps> = ({
 
     <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 px-3 py-3">
       <div>
-        <Label htmlFor="gradient-toggle" className="text-sm font-medium">
-          Gradient fill
-        </Label>
+        <FieldLabel htmlFor="gradient-toggle">Gradient fill</FieldLabel>
         <p className="text-xs text-muted-foreground">
           Overrides solid color when on
         </p>
       </div>
-      <Switch
+      <FieldSwitch
         id="gradient-toggle"
         checked={!!gradient}
         onCheckedChange={(checked) => {
@@ -90,69 +84,58 @@ export const PlaygroundColorsTab: React.FC<PlaygroundColorsTabProps> = ({
         </p>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label className="text-xs">Start</Label>
-            <Input
+            <FieldLabel className="text-xs">Start</FieldLabel>
+            <FieldInput
               type="color"
               value={gradient.colors[0] ?? '#000000'}
               onChange={(e) =>
                 setGradient(setGradientFirstStop(gradient, e.target.value))
               }
-              className="h-10 w-full cursor-pointer rounded-md border p-1"
+              className="h-10 w-full cursor-pointer p-1"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs">End</Label>
-            <Input
+            <FieldLabel className="text-xs">End</FieldLabel>
+            <FieldInput
               type="color"
-              value={
-                gradient.colors[gradient.colors.length - 1] ?? '#ffffff'
-              }
+              value={gradient.colors[gradient.colors.length - 1] ?? '#ffffff'}
               onChange={(e) =>
                 setGradient(setGradientLastStop(gradient, e.target.value))
               }
-              className="h-10 w-full cursor-pointer rounded-md border p-1"
+              className="h-10 w-full cursor-pointer p-1"
             />
           </div>
         </div>
 
         <div className="space-y-2">
-          <Label className="text-sm font-medium">Direction</Label>
-          <Select
+          <FieldLabel>Direction</FieldLabel>
+          <OptionPills
+            aria-label="Gradient direction"
             value={gradient.direction}
-            onValueChange={(value) =>
-              setGradient({
-                ...gradient,
-                direction: value as GradientConfig['direction'],
-              })
-            }
-          >
-            <SelectTrigger className="h-11 w-full">
-              <SelectValue placeholder="Direction" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="horizontal">Horizontal</SelectItem>
-              <SelectItem value="vertical">Vertical</SelectItem>
-              <SelectItem value="diagonal">Diagonal</SelectItem>
-            </SelectContent>
-          </Select>
+            onChange={(direction) => setGradient({ ...gradient, direction })}
+            options={[
+              { value: 'horizontal', label: 'Horizontal' },
+              { value: 'vertical', label: 'Vertical' },
+              { value: 'diagonal', label: 'Diagonal' },
+            ]}
+          />
         </div>
       </div>
     )}
 
     <div className="space-y-2">
-      <Label className="text-sm font-medium">
+      <FieldLabel>
         Opacity:{' '}
         <span className="tabular-nums text-foreground">
           {Math.round(opacity * 100)}%
         </span>
-      </Label>
-      <Slider
-        value={[opacity]}
-        onValueChange={([value]) => setOpacity(value)}
+      </FieldLabel>
+      <FieldSlider
+        value={opacity}
+        onChange={(e) => setOpacity(Number(e.target.value))}
         min={0.1}
         max={1}
         step={0.05}
-        className="py-1"
       />
     </div>
   </div>

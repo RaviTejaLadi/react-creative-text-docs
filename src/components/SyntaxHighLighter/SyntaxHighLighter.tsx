@@ -5,9 +5,9 @@ import { Clipboard, Check, Loader2 } from 'lucide-react';
 import { javascript } from '@codemirror/lang-javascript';
 import { html } from '@codemirror/lang-html';
 import { css } from '@codemirror/lang-css';
-import { useToast } from 'kalki-ui-toast';
+import { Button } from 'kalki-ui';
+import { toast } from 'kalki-ui-toast';
 import { cn } from '@/lib/utils';
-import { Button } from '../ui/button';
 
 interface SyntaxHighlighterProps {
   code: string;
@@ -24,15 +24,6 @@ export const SyntaxHighlighter: React.FC<SyntaxHighlighterProps> = ({
 }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [isCopied, setIsCopied] = useState(false);
-
-  const { addToast } = useToast();
-
-  const showToast = useCallback(() => {
-    addToast({
-      message: 'copied to clipboard',
-      variant: 'default',
-    });
-  }, [addToast]);
 
   const languageMap = {
     typescript: [javascript({ typescript: true })],
@@ -59,43 +50,36 @@ export const SyntaxHighlighter: React.FC<SyntaxHighlighterProps> = ({
     try {
       await navigator.clipboard.writeText(code.trim());
       setIsCopied(true);
-      showToast();
-      const timer = setTimeout(() => {
-        setIsCopied(false);
-      }, 2000);
-
-      return () => clearTimeout(timer);
+      toast.success('copied to clipboard');
+      setTimeout(() => setIsCopied(false), 2000);
     } catch (err) {
       console.error('Failed to copy code:', err);
       setIsCopied(false);
     }
-  }, [code, showToast]);
+  }, [code]);
 
   return (
-    <div
-      className={`group relative  rounded-xl overflow-hidden backdrop-blur-xl backdrop-saturate-150 
-      bg-background dark:border-gray-200/10 
-      before:absolute before:inset-0 before:rounded-xl`}
-    >
+    <div className="group relative min-w-0 overflow-x-auto rounded-md border border-border/70 bg-[hsl(var(--code-surface))]">
       <div className="relative">
-        <div className="absolute right-4 top-4 z-10">
+        <div className="absolute right-2 top-2 z-10 sm:right-4 sm:top-4">
           <Button
             onClick={handleCopy}
             className="invisible group-hover:visible"
             variant="outline"
+            size="xs"
             title={isCopied ? 'Copied!' : 'Copy code'}
             aria-label={isCopied ? 'Copied!' : 'Copy code'}
           >
             {isCopied ? (
               <Check
                 className={cn(
-                  'text-[var(--icon-color)] transition-all duration-200 size-3'
+                  'size-3 text-[var(--icon-color)] transition-all duration-200'
                 )}
               />
             ) : (
               <Clipboard
                 className={cn(
-                  'text-[var(--icon-color)] transition-all duration-200 size-3'
+                  'size-3 text-[var(--icon-color)] transition-all duration-200'
                 )}
               />
             )}
@@ -104,7 +88,7 @@ export const SyntaxHighlighter: React.FC<SyntaxHighlighterProps> = ({
 
         <div className="relative">
           {isLoading ? (
-            <div className="flex justify-center items-center h-24">
+            <div className="flex h-24 items-center justify-center">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : (
@@ -132,7 +116,7 @@ export const SyntaxHighlighter: React.FC<SyntaxHighlighterProps> = ({
                 highlightActiveLine: false,
                 tabSize: 2,
               }}
-              className="text-sm p-4 font-bold"
+              className="min-w-0 overflow-x-auto p-3 text-xs sm:p-4 sm:text-sm"
               {...rest}
             />
           )}

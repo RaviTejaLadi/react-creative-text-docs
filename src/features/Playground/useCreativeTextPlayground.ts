@@ -29,6 +29,7 @@ export function useCreativeTextPlayground() {
   const [skew, setSkew] = useState<SkewConfig>({ x: 0, y: 0 });
   const [backgroundStyle, setBackgroundStyle] =
     useState<BackgroundStyle>('dark');
+  const [activePresetName, setActivePresetName] = useState<string | null>(null);
 
   const playgroundProps: PlaygroundTextProps = useMemo(
     () => ({
@@ -67,6 +68,7 @@ export function useCreativeTextPlayground() {
 
   const applyPreset = useCallback((preset: StylePreset): void => {
     const { props } = preset;
+    setActivePresetName(preset.name);
     if (props.color !== undefined) setColor(props.color);
     if (props.gradient !== undefined) setGradient(props.gradient ?? null);
     if (props.strokeWidth !== undefined) setStrokeWidth(props.strokeWidth);
@@ -99,12 +101,21 @@ export function useCreativeTextPlayground() {
     setOpacity(1);
     setRotation(0);
     setSkew({ x: 0, y: 0 });
+    setActivePresetName(null);
   }, []);
 
   const randomizeText = useCallback((): void => {
+    const headlines = [
+      'Creative Text',
+      'Make it pop',
+      'Hello World',
+      'Kalki UI',
+      'Type in motion',
+    ];
     const randomPreset =
       STYLE_PRESETS[Math.floor(Math.random() * STYLE_PRESETS.length)];
     applyPreset(randomPreset);
+    setText(headlines[Math.floor(Math.random() * headlines.length)]);
     setRotation(Math.random() * 20 - 10);
     setSkew({ x: Math.random() * 10 - 5, y: Math.random() * 10 - 5 });
   }, [applyPreset]);
@@ -140,6 +151,7 @@ export function useCreativeTextPlayground() {
     setSkew,
     backgroundStyle,
     setBackgroundStyle,
+    activePresetName,
     playgroundProps,
     applyPreset,
     resetAll,

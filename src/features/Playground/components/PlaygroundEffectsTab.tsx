@@ -1,8 +1,10 @@
 import React from 'react';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
-import { Slider } from '@/components/ui/slider';
-import { Switch } from '@/components/ui/switch';
+import {
+  FieldInput,
+  FieldLabel,
+  FieldSlider,
+  FieldSwitch,
+} from '@/components/fields';
 import type { ShadowConfig } from '../playground-types';
 
 function hexForColorInput(c: string): string {
@@ -29,32 +31,31 @@ export const PlaygroundEffectsTab: React.FC<PlaygroundEffectsTabProps> = ({
 }) => (
   <div className="space-y-6">
     <div className="space-y-2">
-      <Label className="text-sm font-medium">
+      <FieldLabel>
         Stroke width:{' '}
         <span className="tabular-nums text-foreground">{strokeWidth}px</span>
-      </Label>
-      <Slider
-        value={[strokeWidth]}
-        onValueChange={([value]) => setStrokeWidth(value)}
+      </FieldLabel>
+      <FieldSlider
+        value={strokeWidth}
+        onChange={(e) => setStrokeWidth(Number(e.target.value))}
         min={0}
         max={10}
         step={0.5}
-        className="py-1"
       />
     </div>
 
     {strokeWidth > 0 && (
       <div className="space-y-2">
-        <Label className="text-sm font-medium">Stroke color</Label>
+        <FieldLabel>Stroke color</FieldLabel>
         <div className="flex gap-2">
-          <Input
+          <FieldInput
             type="color"
             value={hexForColorInput(strokeColor)}
             onChange={(e) => setStrokeColor(e.target.value)}
-            className="h-11 w-14 shrink-0 cursor-pointer rounded-md border p-1"
+            className="h-11 w-14 shrink-0 cursor-pointer p-1"
             aria-label="Pick stroke color"
           />
-          <Input
+          <FieldInput
             type="text"
             value={strokeColor}
             onChange={(e) => {
@@ -63,7 +64,7 @@ export const PlaygroundEffectsTab: React.FC<PlaygroundEffectsTabProps> = ({
                 setStrokeColor(value);
               }
             }}
-            className="h-11 flex-1 font-mono text-sm"
+            className="h-11 flex-1 font-mono"
             placeholder="#000000"
           />
         </div>
@@ -72,12 +73,10 @@ export const PlaygroundEffectsTab: React.FC<PlaygroundEffectsTabProps> = ({
 
     <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 px-3 py-3">
       <div>
-        <Label htmlFor="shadow-toggle" className="text-sm font-medium">
-          Drop shadow
-        </Label>
+        <FieldLabel htmlFor="shadow-toggle">Drop shadow</FieldLabel>
         <p className="text-xs text-muted-foreground">SVG feDropShadow</p>
       </div>
-      <Switch
+      <FieldSwitch
         id="shadow-toggle"
         checked={!!shadow}
         onCheckedChange={(checked) => {
@@ -100,77 +99,72 @@ export const PlaygroundEffectsTab: React.FC<PlaygroundEffectsTabProps> = ({
       <div className="space-y-4 rounded-xl border border-border/60 bg-muted/25 p-4">
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label className="text-xs font-medium">
+            <FieldLabel className="text-xs">
               X: <span className="tabular-nums">{shadow.offsetX}px</span>
-            </Label>
-            <Slider
-              value={[shadow.offsetX]}
-              onValueChange={([value]) =>
-                setShadow({ ...shadow, offsetX: value })
+            </FieldLabel>
+            <FieldSlider
+              value={shadow.offsetX}
+              onChange={(e) =>
+                setShadow({ ...shadow, offsetX: Number(e.target.value) })
               }
               min={-20}
               max={20}
               step={1}
-              className="py-1"
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-xs font-medium">
+            <FieldLabel className="text-xs">
               Y: <span className="tabular-nums">{shadow.offsetY}px</span>
-            </Label>
-            <Slider
-              value={[shadow.offsetY]}
-              onValueChange={([value]) =>
-                setShadow({ ...shadow, offsetY: value })
+            </FieldLabel>
+            <FieldSlider
+              value={shadow.offsetY}
+              onChange={(e) =>
+                setShadow({ ...shadow, offsetY: Number(e.target.value) })
               }
               min={-20}
               max={20}
               step={1}
-              className="py-1"
             />
           </div>
         </div>
 
         <div className="space-y-2">
-          <Label className="text-xs font-medium">
+          <FieldLabel className="text-xs">
             Blur: <span className="tabular-nums">{shadow.blur}px</span>
-          </Label>
-          <Slider
-            value={[shadow.blur]}
-            onValueChange={([value]) => setShadow({ ...shadow, blur: value })}
+          </FieldLabel>
+          <FieldSlider
+            value={shadow.blur}
+            onChange={(e) =>
+              setShadow({ ...shadow, blur: Number(e.target.value) })
+            }
             min={0}
             max={30}
             step={1}
-            className="py-1"
           />
         </div>
 
         <div className="space-y-2">
-          <Label className="text-sm font-medium">Shadow color</Label>
-          <Input
+          <FieldLabel>Shadow color</FieldLabel>
+          <FieldInput
             type="color"
             value={hexForColorInput(shadow.color)}
-            onChange={(e) =>
-              setShadow({ ...shadow, color: e.target.value })
-            }
-            className="h-10 w-full max-w-[120px] cursor-pointer rounded-md border p-1"
+            onChange={(e) => setShadow({ ...shadow, color: e.target.value })}
+            className="h-10 w-full max-w-[120px] cursor-pointer p-1"
           />
         </div>
 
         <div className="space-y-2">
-          <Label className="text-xs font-medium">
-            Shadow opacity:{' '}
-            <span className="tabular-nums">{shadow.opacity}</span>
-          </Label>
-          <Slider
-            value={[shadow.opacity]}
-            onValueChange={([value]) =>
-              setShadow({ ...shadow, opacity: value })
+          <FieldLabel className="text-xs">
+            Shadow opacity: <span className="tabular-nums">{shadow.opacity}</span>
+          </FieldLabel>
+          <FieldSlider
+            value={shadow.opacity}
+            onChange={(e) =>
+              setShadow({ ...shadow, opacity: Number(e.target.value) })
             }
             min={0}
             max={1}
             step={0.05}
-            className="py-1"
           />
         </div>
       </div>

@@ -1,28 +1,29 @@
 import {
+  Badge,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
+  Tab,
+  Tabs,
+} from 'kalki-ui';
 import { SyntaxHighlighter } from '@/components/SyntaxHighLighter/SyntaxHighLighter';
 
 export function GettingStartedPage() {
   return (
-    <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8 max-w-4xl">
-      <div className="space-y-8">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+    <div className="container max-w-4xl py-10 sm:py-12">
+      <div className="space-y-6 sm:space-y-8">
+        <div className="max-w-2xl">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
             Getting Started
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
+          <p className="mt-3 text-base text-muted-foreground sm:mt-4 sm:text-lg">
             Get up and running with React Creative Text in just a few minutes
           </p>
         </div>
 
-        <Card>
+        <Card className="docs-card overflow-hidden">
           <CardHeader>
             <CardTitle>Installation</CardTitle>
             <CardDescription>
@@ -30,35 +31,30 @@ export function GettingStartedPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Tabs defaultValue="npm" className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="npm">npm</TabsTrigger>
-                <TabsTrigger value="yarn">yarn</TabsTrigger>
-                <TabsTrigger value="pnpm">pnpm</TabsTrigger>
-              </TabsList>
-              <TabsContent value="npm" className="space-y-2">
+            <Tabs variant="light" size="sm" className="w-full p-0">
+              <Tab label="npm" value="npm">
                 <SyntaxHighlighter
                   language="tsx"
                   code={` npm install react-creative-text`}
                 />
-              </TabsContent>
-              <TabsContent value="yarn" className="space-y-2">
+              </Tab>
+              <Tab label="yarn" value="yarn">
                 <SyntaxHighlighter
                   language="tsx"
                   code={`yarn add react-creative-text`}
                 />
-              </TabsContent>
-              <TabsContent value="pnpm" className="space-y-2">
+              </Tab>
+              <Tab label="pnpm" value="pnpm">
                 <SyntaxHighlighter
                   language="tsx"
                   code={`pnpm add react-creative-text`}
                 />
-              </TabsContent>
+              </Tab>
             </Tabs>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="docs-card overflow-hidden">
           <CardHeader>
             <CardTitle>Basic Usage</CardTitle>
             <CardDescription>
@@ -68,9 +64,7 @@ export function GettingStartedPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <h4 className="text-sm font-medium">Import the component</h4>
-              </div>
+              <h4 className="text-sm font-medium">Import the component</h4>
               <SyntaxHighlighter
                 language="tsx"
                 code={` import  CreativeText  from 'react-creative-text';`}
@@ -78,9 +72,7 @@ export function GettingStartedPage() {
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <h4 className="text-sm font-medium">Use in your component</h4>
-              </div>
+              <h4 className="text-sm font-medium">Use in your component</h4>
               <SyntaxHighlighter
                 language="tsx"
                 code={`function App() {
@@ -102,7 +94,7 @@ export function GettingStartedPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="docs-card">
           <CardHeader>
             <CardTitle>Requirements</CardTitle>
             <CardDescription>
@@ -133,7 +125,7 @@ export function GettingStartedPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="docs-card">
           <CardHeader>
             <CardTitle>Next Steps</CardTitle>
             <CardDescription>
@@ -143,13 +135,13 @@ export function GettingStartedPage() {
           <CardContent>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <h4 className="font-medium">📖 API Reference</h4>
+                <h4 className="font-medium">API Reference</h4>
                 <p className="text-sm text-muted-foreground">
                   Learn about all available props and customization options
                 </p>
               </div>
               <div className="space-y-2">
-                <h4 className="font-medium">🎨 Examples</h4>
+                <h4 className="font-medium">Examples</h4>
                 <p className="text-sm text-muted-foreground">
                   See interactive examples and copy ready-to-use code
                 </p>

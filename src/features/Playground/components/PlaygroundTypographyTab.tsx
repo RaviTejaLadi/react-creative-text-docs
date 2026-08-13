@@ -1,14 +1,7 @@
 import React from 'react';
-import { Label } from '@/components/ui/label';
-import { Slider } from '@/components/ui/slider';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { FieldLabel, FieldSlider } from '@/components/fields';
 import { FontFamilyPicker } from './FontFamilyPicker';
+import { OptionPills } from './OptionPills';
 import type { PlaygroundTextProps } from '../playground-types';
 
 interface PlaygroundTypographyTabProps {
@@ -48,70 +41,64 @@ export const PlaygroundTypographyTab: React.FC<
     <FontFamilyPicker value={fontFamily} onChange={setFontFamily} />
 
     <div className="space-y-2">
-      <Label className="text-sm font-medium">
-        Font size: <span className="tabular-nums text-foreground">{fontSize}px</span>
-      </Label>
-      <Slider
-        value={[fontSize]}
-        onValueChange={([value]) => setFontSize(value)}
+      <FieldLabel>
+        Font size:{' '}
+        <span className="tabular-nums text-foreground">{fontSize}px</span>
+      </FieldLabel>
+      <FieldSlider
+        value={fontSize}
+        onChange={(e) => setFontSize(Number(e.target.value))}
         min={16}
         max={200}
         step={2}
-        className="py-1"
       />
     </div>
 
     <div className="space-y-2">
-      <Label className="text-sm font-medium">Text transform</Label>
-      <Select
+      <FieldLabel>Text transform</FieldLabel>
+      <OptionPills
+        aria-label="Text transform"
         value={textTransform}
-        onValueChange={(v) =>
-          setTextTransform(v as PlaygroundTextProps['textTransform'])
-        }
-      >
-        <SelectTrigger className="h-11 w-full">
-          <SelectValue placeholder="Transform" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="none">None</SelectItem>
-          <SelectItem value="uppercase">UPPERCASE</SelectItem>
-          <SelectItem value="lowercase">lowercase</SelectItem>
-          <SelectItem value="capitalize">Capitalize</SelectItem>
-        </SelectContent>
-      </Select>
+        onChange={setTextTransform}
+        options={[
+          { value: 'none', label: 'None' },
+          { value: 'uppercase', label: 'UPPER' },
+          { value: 'lowercase', label: 'lower' },
+          { value: 'capitalize', label: 'Title' },
+        ]}
+      />
     </div>
 
     <div className="space-y-2">
-      <Label className="text-sm font-medium">
+      <FieldLabel>
         Letter spacing:{' '}
         <span className="tabular-nums text-foreground">
           {letterSpacing === 'normal' ? 'Normal' : letterSpacing}
         </span>
-      </Label>
-      <Slider
-        value={[letterSpacingToNumber(letterSpacing)]}
-        onValueChange={([value]) =>
-          setLetterSpacing(value === 0 ? 'normal' : `${value}px`)
-        }
+      </FieldLabel>
+      <FieldSlider
+        value={letterSpacingToNumber(letterSpacing)}
+        onChange={(e) => {
+          const value = Number(e.target.value);
+          setLetterSpacing(value === 0 ? 'normal' : `${value}px`);
+        }}
         min={-3}
         max={20}
         step={1}
-        className="py-1"
       />
     </div>
 
     <div className="space-y-2">
-      <Label className="text-sm font-medium">
+      <FieldLabel>
         Line height:{' '}
         <span className="tabular-nums text-foreground">{lineHeight}</span>
-      </Label>
-      <Slider
-        value={[lineHeight]}
-        onValueChange={([value]) => setLineHeight(value)}
+      </FieldLabel>
+      <FieldSlider
+        value={lineHeight}
+        onChange={(e) => setLineHeight(Number(e.target.value))}
         min={0.8}
         max={2.5}
         step={0.1}
-        className="py-1"
       />
     </div>
   </div>

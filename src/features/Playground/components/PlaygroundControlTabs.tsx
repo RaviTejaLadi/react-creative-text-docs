@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Move3D, Palette, Sparkles, Type } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent, Tab, Tabs } from 'kalki-ui';
 import type {
   GradientConfig,
   PlaygroundTextProps,
@@ -43,52 +42,26 @@ interface PlaygroundControlTabsProps {
   setSkew: (v: SkewConfig) => void;
 }
 
-const tabTriggerClass =
-  'flex flex-1 items-center justify-center gap-1.5 rounded-md py-2.5 text-xs font-medium transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm sm:text-sm';
-
 export const PlaygroundControlTabs: React.FC<PlaygroundControlTabsProps> = (
   props
 ) => {
   const [tab, setTab] = useState<TabValue>('typography');
 
   return (
-    <Card className="overflow-hidden border-border/60 bg-card/90 shadow-md backdrop-blur-sm">
-      <CardContent className="p-0">
+    <Card className="border-border/45 bg-card/90 shadow-none">
+      <CardContent className="overflow-visible p-0">
         <Tabs
-          value={tab}
-          onValueChange={(v) => setTab(v as TabValue)}
-          className="w-full"
+          active={tab}
+          onTabChange={(v) => setTab(v as TabValue)}
+          variant="light"
+          size="sm"
+          className="w-full overflow-visible p-0 [&_.overflow-y-auto]:overflow-visible"
         >
-          <div className="border-b border-border/50 bg-muted/40 p-2">
-            <TabsList className="grid h-auto w-full grid-cols-4 gap-1 rounded-lg bg-muted/60 p-1">
-              <TabsTrigger
-                value="typography"
-                className={tabTriggerClass}
-                title="Typography"
-              >
-                <Type className="h-4 w-4 shrink-0" aria-hidden />
-                <span className="hidden sm:inline">Type</span>
-              </TabsTrigger>
-              <TabsTrigger value="colors" className={tabTriggerClass} title="Colors">
-                <Palette className="h-4 w-4 shrink-0" aria-hidden />
-                <span className="hidden sm:inline">Colors</span>
-              </TabsTrigger>
-              <TabsTrigger value="effects" className={tabTriggerClass} title="Effects">
-                <Sparkles className="h-4 w-4 shrink-0" aria-hidden />
-                <span className="hidden sm:inline">Effects</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="transform"
-                className={tabTriggerClass}
-                title="Transform"
-              >
-                <Move3D className="h-4 w-4 shrink-0" aria-hidden />
-                <span className="hidden sm:inline">3D</span>
-              </TabsTrigger>
-            </TabsList>
-          </div>
-
-          <TabsContent value="typography" className="m-0 border-0 p-5 sm:p-6">
+          <Tab
+            value="typography"
+            label="Type"
+            leftIcon={<Type className="h-4 w-4" />}
+          >
             <PlaygroundTypographyTab
               fontFamily={props.fontFamily}
               setFontFamily={props.setFontFamily}
@@ -101,9 +74,12 @@ export const PlaygroundControlTabs: React.FC<PlaygroundControlTabsProps> = (
               lineHeight={props.lineHeight}
               setLineHeight={props.setLineHeight}
             />
-          </TabsContent>
-
-          <TabsContent value="colors" className="m-0 border-0 p-5 sm:p-6">
+          </Tab>
+          <Tab
+            value="colors"
+            label="Colors"
+            leftIcon={<Palette className="h-4 w-4" />}
+          >
             <PlaygroundColorsTab
               color={props.color}
               setColor={props.setColor}
@@ -112,9 +88,12 @@ export const PlaygroundControlTabs: React.FC<PlaygroundControlTabsProps> = (
               opacity={props.opacity}
               setOpacity={props.setOpacity}
             />
-          </TabsContent>
-
-          <TabsContent value="effects" className="m-0 border-0 p-5 sm:p-6">
+          </Tab>
+          <Tab
+            value="effects"
+            label="Effects"
+            leftIcon={<Sparkles className="h-4 w-4" />}
+          >
             <PlaygroundEffectsTab
               strokeWidth={props.strokeWidth}
               setStrokeWidth={props.setStrokeWidth}
@@ -123,16 +102,19 @@ export const PlaygroundControlTabs: React.FC<PlaygroundControlTabsProps> = (
               shadow={props.shadow}
               setShadow={props.setShadow}
             />
-          </TabsContent>
-
-          <TabsContent value="transform" className="m-0 border-0 p-5 sm:p-6">
+          </Tab>
+          <Tab
+            value="transform"
+            label="3D"
+            leftIcon={<Move3D className="h-4 w-4" />}
+          >
             <PlaygroundTransformTab
               rotation={props.rotation}
               setRotation={props.setRotation}
               skew={props.skew}
               setSkew={props.setSkew}
             />
-          </TabsContent>
+          </Tab>
         </Tabs>
       </CardContent>
     </Card>

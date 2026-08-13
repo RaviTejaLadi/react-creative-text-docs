@@ -1,16 +1,14 @@
 import { useState } from 'react';
 import { Copy, Sparkles, Eye } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import {
+  Badge,
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Dialog, DialogTrigger } from '@/components/ui/dialog';
+} from 'kalki-ui';
 import { SyntaxHighlighter } from '@/components/SyntaxHighLighter/SyntaxHighLighter';
 import { presetExamples } from '@/constants/preset-examples';
 import { categories } from '@/constants/categories';
@@ -20,11 +18,12 @@ import { popularFonts } from '@/constants/popular-fonts';
 import CreativeText, {
   CreativeTextProps as LibraryCreativeTextProps,
 } from '@/components/CreativeText';
-// import { CreativeText } from 'react-creative-text';
+import { FieldInput } from '@/components/fields';
 
 export function ExamplesPage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
 
   const filteredExamples = presetExamples.filter((example) => {
     const matchesCategory =
@@ -39,39 +38,41 @@ export function ExamplesPage() {
 
   const totalCount = presetExamples.length;
   const visibleCount = filteredExamples.length;
+  const previewExample =
+    previewIndex !== null ? filteredExamples[previewIndex] : undefined;
 
   return (
-    <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8 max-w-7xl">
-      <div className="space-y-8">
-        {/* Hero Section */}
-        <div className="text-center space-y-4">
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+    <div className="container max-w-7xl py-10 sm:py-12">
+      <div className="space-y-6 sm:space-y-8">
+        <div className="max-w-2xl">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
             Text Style Examples
           </h1>
-          <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
+          <p className="mt-3 text-base text-muted-foreground sm:mt-4 sm:text-lg">
             Discover stunning text effects and copy the code to use in your
             projects
           </p>
-          <p className="text-sm text-muted-foreground">
-            Browsing <span className="font-semibold">{visibleCount}</span> out
-            of <span className="font-semibold">{totalCount}</span> ready-made
-            styles.
+          <p className="mt-2 text-sm text-muted-foreground">
+            Browsing{' '}
+            <span className="font-semibold text-foreground">{visibleCount}</span>{' '}
+            out of{' '}
+            <span className="font-semibold text-foreground">{totalCount}</span>{' '}
+            ready-made styles.
           </p>
         </div>
 
-        {/* Category Filter */}
-        <div className="space-y-3 rounded-xl border bg-muted/40 px-4 py-3 sm:px-6 sm:py-4">
+        <div className="space-y-3 rounded-lg border border-border/80 bg-muted/40 px-3 py-3 sm:px-4 sm:py-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
               {categories.map((category) => (
                 <Button
                   key={category}
                   variant={
-                    selectedCategory === category ? 'default' : 'outline'
+                    selectedCategory === category ? 'primary' : 'outline'
                   }
                   size="sm"
+                  rounded
                   onClick={() => setSelectedCategory(category)}
-                  className="rounded-full px-4"
                 >
                   {category}
                 </Button>
@@ -79,12 +80,11 @@ export function ExamplesPage() {
             </div>
 
             <div className="w-full sm:w-64">
-              <Input
+              <FieldInput
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by name or vibe..."
-                className="h-9"
               />
             </div>
           </div>
@@ -119,7 +119,6 @@ export function ExamplesPage() {
           </div>
         </div>
 
-        {/* Examples Grid */}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {visibleCount === 0 ? (
             <div className="col-span-full flex flex-col items-center justify-center rounded-xl border border-dashed py-12 text-center">
@@ -152,7 +151,7 @@ export function ExamplesPage() {
               return (
                 <Card
                   key={`${example.title}-${index}`}
-                  className="group flex h-full flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                  className="docs-card group flex h-full min-w-0 flex-col justify-between transition-shadow hover:shadow-sm"
                 >
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between gap-2">
@@ -171,31 +170,27 @@ export function ExamplesPage() {
                   </CardHeader>
 
                   <CardContent className="flex flex-1 flex-col">
-                    <div className="bg-dot-grid relative flex min-h-[140px] items-center justify-center overflow-hidden rounded-lg p-4">
+                    <div className="bg-dot-grid relative flex min-h-[120px] items-center justify-center overflow-hidden rounded-md p-3 sm:min-h-[140px] sm:p-4">
                       <CreativeText
                         key={`ct-${example.title}-${index}`}
                         {...creativeProps}
                       >
                         {example.props.text}
                       </CreativeText>
-                      <div className="absolute right-2 top-2 flex gap-1.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                        <Dialog>
-                          <DialogTrigger asChild>
-                            <Button
-                              size="icon"
-                              variant="secondary"
-                              className="h-8 w-8 shadow-sm"
-                              title="Preview"
-                            >
-                              <Eye className="h-4 w-4" />
-                            </Button>
-                          </DialogTrigger>
-                          <PreviewDialog example={example} />
-                        </Dialog>
+                      <div className="absolute right-2 top-2 flex gap-1.5 opacity-100 sm:opacity-0 sm:transition-opacity sm:duration-200 sm:group-hover:opacity-100">
                         <Button
-                          size="icon"
+                          size="xs"
                           variant="secondary"
-                          className="h-8 w-8 shadow-sm"
+                          className="h-8 w-8 p-0"
+                          title="Preview"
+                          onClick={() => setPreviewIndex(index)}
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="xs"
+                          variant="secondary"
+                          className="h-8 w-8 p-0"
                           title="Copy code"
                           onClick={() => copyToClipboard(example.code)}
                         >
@@ -210,8 +205,7 @@ export function ExamplesPage() {
           )}
         </div>
 
-        {/* Popular Fonts Reference */}
-        <Card>
+        <Card className="docs-card">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Sparkles className="h-5 w-5" />
@@ -224,21 +218,19 @@ export function ExamplesPage() {
           <CardContent>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               {popularFonts.map((font) => (
-                <div key={font} className="group">
-                  <Badge
-                    variant="outline"
-                    className="w-full justify-center py-2 cursor-pointer hover:bg-muted transition-colors"
-                  >
-                    {font}
-                  </Badge>
-                </div>
+                <Badge
+                  key={font}
+                  variant="outline"
+                  className="w-full justify-center py-2"
+                >
+                  {font}
+                </Badge>
               ))}
             </div>
           </CardContent>
         </Card>
 
-        {/* Usage Instructions */}
-        <Card>
+        <Card className="docs-card overflow-hidden">
           <CardHeader>
             <CardTitle>How to Use</CardTitle>
             <CardDescription>
@@ -248,14 +240,14 @@ export function ExamplesPage() {
           <CardContent className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <h4 className="font-semibold text-sm">1. Install Package</h4>
+                <h4 className="text-sm font-semibold">1. Install Package</h4>
                 <SyntaxHighlighter
                   language="tsx"
                   code={`npm install react-creative-text`}
                 />
               </div>
               <div className="space-y-2">
-                <h4 className="font-semibold text-sm">2. Import Component</h4>
+                <h4 className="text-sm font-semibold">2. Import Component</h4>
                 <SyntaxHighlighter
                   language="tsx"
                   code={` import { CreativeText } from 'react-creative-text';`}
@@ -265,6 +257,14 @@ export function ExamplesPage() {
           </CardContent>
         </Card>
       </div>
+
+      {previewExample && (
+        <PreviewDialog
+          example={previewExample}
+          open
+          onClose={() => setPreviewIndex(null)}
+        />
+      )}
     </div>
   );
 }
