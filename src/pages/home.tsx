@@ -1,5 +1,13 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, Download, Zap, Palette, Code, Sparkles } from 'lucide-react';
+import {
+  ChevronRight,
+  Download,
+  Zap,
+  Palette,
+  Code,
+  Sparkles,
+  Shield,
+} from 'lucide-react';
 import {
   Button,
   Card,
@@ -14,19 +22,25 @@ import { NPM_URL } from '@/lib/site';
 
 const features = [
   {
+    icon: Shield,
+    title: 'Isolated styles',
+    description:
+      'CSS modules with hashed class names — no global resets, no Tailwind collisions',
+  },
+  {
     icon: Palette,
-    title: 'Rich Customization',
-    description: 'Full control over colors, strokes, shadows, and typography',
+    title: 'Rich customization',
+    description: 'Strokes, shadows, gradients, rotation, skew, and typography controls',
   },
   {
     icon: Zap,
-    title: 'Google Fonts Integration',
-    description: 'Seamlessly load and use any Google Font family',
+    title: 'Google Fonts',
+    description: 'On-demand loading with caching; system fonts are never fetched',
   },
   {
     icon: Code,
-    title: 'TypeScript Ready',
-    description: 'Built with TypeScript for excellent developer experience',
+    title: 'TypeScript + JSDoc',
+    description: 'Full types and prop docs in your editor IntelliSense',
   },
 ];
 
@@ -39,7 +53,7 @@ export function HomePage() {
           <div className="mx-auto max-w-3xl text-center animate-fade-in-up">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span>v1.2 — Now with 1000+ Google Fonts</span>
+              <span>v1.3 — Isolated styles, Vite build</span>
             </div>
 
             <h1 className="mt-6 text-balance text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl md:text-6xl">
@@ -48,9 +62,9 @@ export function HomePage() {
             </h1>
 
             <p className="mx-auto mt-5 max-w-xl text-balance text-base font-medium text-muted-foreground sm:text-lg">
-              A powerful React component for creating beautiful, customizable
-              text with SVG. Support for Google Fonts, strokes, shadows,
-              1000+ fonts and more.
+              SVG text for React with Google Fonts, strokes, shadows, and
+              animations. Works with Tailwind, plain CSS, and CSS-in-JS without
+              leaking styles into your app.
             </p>
 
             <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
@@ -91,12 +105,12 @@ export function HomePage() {
               Built for modern React apps
             </h2>
             <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
-              Powerful features designed for production UIs — shared with the
-              Kalki UI design system.
+              Production-ready SVG typography that composes with your existing
+              styling stack.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {features.map((feature) => {
               const Icon = feature.icon;
               return (
@@ -134,7 +148,8 @@ export function HomePage() {
               Simple to use
             </h2>
             <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
-              Get started with just a few lines of code
+              Import the component — styles load automatically. No separate CSS
+              import required in most bundlers.
             </p>
           </div>
 
@@ -153,7 +168,8 @@ function App() {
       color="white"
       strokeColor="black"
       strokeWidth={8}
-      shadow={true}
+      shadow
+      className="mt-4"
     >
       Beautiful Text
     </CreativeText>
@@ -172,7 +188,7 @@ function App() {
             Ready to create amazing text effects?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground sm:text-lg">
-            Join thousands of developers using React Creative Text in production
+            Install the package and start styling SVG text in minutes
           </p>
           <div className="mt-8">
             <Link to="/getting-started">
