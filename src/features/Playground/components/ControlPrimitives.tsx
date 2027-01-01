@@ -1,8 +1,11 @@
 import React from 'react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Slider } from '@/components/ui/slider';
-import { Switch } from '@/components/ui/switch';
+import { Badge, Box, Text } from 'kalki-ui';
+import {
+  FieldInput,
+  FieldLabel,
+  FieldSlider,
+  FieldSwitch,
+} from '@/components/fields';
 import { cn } from '@/lib/utils';
 
 interface ControlFieldProps {
@@ -23,21 +26,33 @@ export const ControlField: React.FC<ControlFieldProps> = ({
   children,
 }) => (
   <div className={cn('min-w-0 space-y-2', className)}>
-    <div className="flex items-baseline justify-between gap-2">
-      <Label
+    <div className="flex items-center justify-between gap-2">
+      <FieldLabel
         htmlFor={htmlFor}
-        className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground"
+        className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground"
       >
         {label}
-      </Label>
+      </FieldLabel>
       {value !== undefined && (
-        <span className="rounded-md bg-muted/70 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-foreground ring-1 ring-inset ring-border/50">
+        <Badge
+          variant="secondary"
+          size="sm"
+          className="px-1.5 py-0.5 font-mono text-[10.5px] tabular-nums"
+        >
           {value}
-        </span>
+        </Badge>
       )}
     </div>
     {children}
-    {hint && <p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>}
+    {hint && (
+      <Text
+        size="xs"
+        variant="secondary"
+        className="text-[11.5px] leading-relaxed text-muted-foreground"
+      >
+        {hint}
+      </Text>
+    )}
   </div>
 );
 
@@ -58,13 +73,13 @@ export const NumberSlider: React.FC<NumberSliderProps> = ({
   onChange,
   'aria-label': ariaLabel,
 }) => (
-  <Slider
-    value={[value]}
+  <FieldSlider
+    value={value}
     min={min}
     max={max}
     step={step}
     aria-label={ariaLabel}
-    onValueChange={([next]) => onChange(next)}
+    onChange={onChange}
   />
 );
 
@@ -90,14 +105,14 @@ export const ColorField: React.FC<ColorFieldProps> = ({
 }) => (
   <ControlField label={label} htmlFor={id} className={className}>
     <div className="flex min-w-0 gap-2">
-      <Input
+      <FieldInput
         type="color"
         value={FULL_HEX.test(value) ? value : fallback}
         onChange={(event) => onChange(event.target.value)}
         aria-label={`${label} swatch`}
-        className="h-9 w-12 shrink-0 cursor-pointer border-border/50 p-1"
+        className="h-8 w-10 shrink-0 cursor-pointer p-0.5"
       />
-      <Input
+      <FieldInput
         id={id}
         value={value}
         placeholder={fallback}
@@ -106,7 +121,7 @@ export const ColorField: React.FC<ColorFieldProps> = ({
           const next = event.target.value;
           if (next === '' || PARTIAL_HEX.test(next)) onChange(next);
         }}
-        className="h-9 min-w-0 flex-1 border-border/50 font-mono text-xs uppercase"
+        className="h-8 min-w-0 flex-1 font-mono text-xs uppercase"
       />
     </div>
   </ControlField>
@@ -129,20 +144,34 @@ export const SwitchRow: React.FC<SwitchRowProps> = ({
   onCheckedChange,
   className,
 }) => (
-  <div
+  <Box
+    display="flex"
+    alignItems="center"
+    justifyContent="between"
+    outlined
+    rounded
     className={cn(
-      'flex min-w-0 items-center justify-between gap-4 rounded-lg border border-border/45 bg-muted/25 px-3 py-2.5',
+      'min-w-0 gap-4 bg-card/70 px-3.5 py-2.5 shadow-[var(--mac-shadow-xs)]',
       className
     )}
   >
     <div className="min-w-0">
-      <Label htmlFor={id} className="text-sm font-medium">
+      <FieldLabel
+        htmlFor={id}
+        className="cursor-pointer text-[13px] font-medium text-foreground"
+      >
         {label}
-      </Label>
-      <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
+      </FieldLabel>
+      <Text
+        size="xs"
+        variant="secondary"
+        className="mt-0.5 text-[11.5px] text-muted-foreground"
+      >
+        {hint}
+      </Text>
     </div>
-    <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
-  </div>
+    <FieldSwitch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+  </Box>
 );
 
 interface SubPanelProps {
@@ -156,15 +185,20 @@ export const SubPanel: React.FC<SubPanelProps> = ({
   className,
   children,
 }) => (
-  <div
-    className={cn(
-      'min-w-0 rounded-lg border border-border/45 bg-muted/20 p-3 sm:p-4',
-      className
-    )}
+  <Box
+    outlined
+    rounded
+    className={cn('min-w-0 bg-muted/30 p-3.5 sm:p-4', className)}
   >
-    <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+    <Text
+      size="xs"
+      variant="secondary"
+      className="mb-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground"
+    >
       {title}
-    </p>
-    <div className="grid min-w-0 gap-x-5 gap-y-4 sm:grid-cols-2">{children}</div>
-  </div>
+    </Text>
+    <div className="grid min-w-0 gap-x-4 gap-y-3.5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-1">
+      {children}
+    </div>
+  </Box>
 );

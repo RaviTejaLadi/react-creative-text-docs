@@ -1,33 +1,380 @@
-import { useMemo, useState } from 'react';
-import { Check, Copy, Eye, Search, Sparkles, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  Check,
+  Code2,
+  Copy,
+  Download,
+  ExternalLink,
+  Eye,
+  FileCode2,
+  Plus,
+  Search,
+  Sparkles,
+} from 'lucide-react';
 import {
   Badge,
+  Box,
+  Breadcrumb,
+  BreadcrumbItem,
   Button,
+  ButtonIcon,
+  ButtonText,
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
+  CloseButton,
+  Dropdown,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+  Paragraph,
+  SectionHeader,
+  SectionHeaderSubTitle,
+  SectionHeaderTitle,
+  Stack,
+  Tab,
+  Tabs,
+  Tag,
+  TagText,
+  Text,
+  ToggleGroup,
+  ToggleGroupItem,
 } from 'kalki-ui';
-import { SyntaxHighlighter } from '@/components/SyntaxHighLighter/SyntaxHighLighter';
-import { presetExamples } from '@/constants/preset-examples';
-import { categories } from '@/constants/categories';
-import { PreviewDialog } from '@/components/PreviewDialog';
-import { popularFonts } from '@/constants/popular-fonts';
+import { toast } from 'kalki-ui-toast';
 import {
   CreativeText,
+  copyCreativeTextSvg,
+  downloadCreativeTextPng,
+  downloadCreativeTextSvg,
   type CreativeTextProps as LibraryCreativeTextProps,
 } from 'react-creative-text';
+import {
+  REAL_WORLD_CATEGORIES,
+  REAL_WORLD_EXAMPLES,
+  type RealWorldCategory,
+  type RealWorldExample,
+} from '@/constants/real-world-examples';
+import { RealWorldMockup } from '@/components/RealWorldMockups';
+import { SyntaxHighlighter } from '@/components/SyntaxHighLighter/SyntaxHighLighter';
+import { presetExamples } from '@/constants/preset-examples';
+import {
+  CATEGORY_COUNTS,
+  allCategories,
+  categories,
+} from '@/constants/categories';
+import { PreviewDialog } from '@/components/PreviewDialog';
+import { popularFonts } from '@/constants/popular-fonts';
 import { FieldInput } from '@/components/fields';
 import { cn } from '@/lib/utils';
 
-type ExampleItem = (typeof presetExamples)[number];
+type PresetItem = (typeof presetExamples)[number];
+type CardBg = 'dark' | 'light' | 'aurora';
 
-function ExampleCard({
+const CARD_BG_CLASSES: Record<CardBg, string> = {
+  dark: 'stage-bg-dark',
+  light: 'stage-bg-light',
+  aurora: 'stage-bg-aurora',
+};
+
+const PAGE_SIZE = 18;
+
+function RealWorldCard({
   example,
+  onInspect,
+  onOpenStudio,
+}: {
+  example: RealWorldExample;
+  onInspect: () => void;
+  onOpenStudio: () => void;
+}) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(example.code);
+      setCopied(true);
+      toast.success('Snippet copied');
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      toast.error('Clipboard unavailable');
+    }
+  };
+
+  return (
+    <Card className="mac-window group flex h-full min-w-0 flex-col overflow-hidden transition-shadow hover:shadow-[var(--mac-shadow-lg)]">
+      <div className="mac-window-bar">
+        <div className="flex items-center gap-1.5" aria-hidden="true">
+          <span className="mac-traffic-dot mac-traffic-inactive mac-traffic-red h-2.5 w-2.5" />
+          <span className="mac-traffic-dot mac-traffic-inactive mac-traffic-yellow h-2.5 w-2.5" />
+          <span className="mac-traffic-dot mac-traffic-inactive mac-traffic-green h-2.5 w-2.5" />
+        </div>
+        <Text
+          size="xs"
+          variant="secondary"
+          className="truncate font-mono text-[11px] text-muted-foreground"
+        >
+          {example.filename}
+        </Text>
+        <Badge variant="secondary" size="sm" className="shrink-0 text-[10px]">
+          {example.category}
+        </Badge>
+      </div>
+
+      <button
+        type="button"
+        onClick={onInspect}
+        className="relative aspect-[16/10] w-full shrink-0 cursor-zoom-in overflow-hidden border-b border-[var(--hairline)] text-left focus-visible:outline-none"
+        aria-label={`Inspect ${example.title}`}
+      >
+        <RealWorldMockup example={example} />
+      </button>
+
+      <CardHeader className="pb-2">
+        <CardTitle className="text-[15.5px]">{example.title}</CardTitle>
+        <CardDescription className="text-[13px] leading-relaxed">
+          {example.subtitle}
+        </CardDescription>
+      </CardHeader>
+
+      <CardFooter className="mt-auto flex-wrap items-center gap-2 pt-1">
+        <Button
+          type="button"
+          variant="primary"
+          size="sm"
+          onClick={onInspect}
+          className="gap-1.5"
+        >
+          <ButtonIcon>
+            <Code2 aria-hidden="true" />
+          </ButtonIcon>
+          <ButtonText>View Code</ButtonText>
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={onOpenStudio}
+          className="gap-1.5"
+        >
+          <ButtonIcon>
+            <ExternalLink aria-hidden="true" />
+          </ButtonIcon>
+          <ButtonText>Open in Studio</ButtonText>
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={handleCopy}
+          className="ml-auto gap-1"
+          aria-label={`Copy ${example.title} code`}
+        >
+          <ButtonIcon>
+            {copied ? (
+              <Check className="text-success" aria-hidden="true" />
+            ) : (
+              <Copy aria-hidden="true" />
+            )}
+          </ButtonIcon>
+          <ButtonText>{copied ? 'Copied' : 'Copy'}</ButtonText>
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}
+
+function RealWorldInspectModal({
+  example,
+  onClose,
+  onOpenStudio,
+}: {
+  example: RealWorldExample;
+  onClose: () => void;
+  onOpenStudio: () => void;
+}) {
+  const creativeRef = useRef<HTMLDivElement>(null);
+  const [copied, setCopied] = useState(false);
+  const [svgCopied, setSvgCopied] = useState(false);
+  const [exportingPng, setExportingPng] = useState(false);
+
+  const handleCopyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(example.code);
+      setCopied(true);
+      toast.success('React snippet copied');
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      toast.error('Clipboard unavailable');
+    }
+  };
+
+  const handleCopySvg = async () => {
+    const ok = await copyCreativeTextSvg(creativeRef.current);
+    if (ok) {
+      setSvgCopied(true);
+      toast.success('SVG markup copied');
+      window.setTimeout(() => setSvgCopied(false), 1600);
+    } else {
+      toast.error('Unable to copy SVG');
+    }
+  };
+
+  const handleDownloadSvg = async () => {
+    const ok = await downloadCreativeTextSvg(
+      creativeRef.current,
+      `${example.id}.svg`
+    );
+    if (ok) toast.success('SVG downloaded (font embedded)');
+    else toast.error('Unable to download SVG');
+  };
+
+  const handleDownloadPng = async () => {
+    setExportingPng(true);
+    try {
+      const ok = await downloadCreativeTextPng(creativeRef.current, {
+        filename: `${example.id}.png`,
+        scale: 2,
+      });
+      if (ok) toast.success('PNG downloaded (2×)');
+      else toast.error('PNG export failed');
+    } finally {
+      setExportingPng(false);
+    }
+  };
+
+  return (
+    <Modal open onClose={onClose} size="2xl">
+      <ModalHeader closeButton>
+        <div className="space-y-1 pr-2">
+          <ModalTitle className="flex flex-wrap items-center gap-2">
+            <span>{example.title}</span>
+            <Badge variant="primary" pill size="sm">
+              {example.category}
+            </Badge>
+          </ModalTitle>
+          <Text size="xs" variant="secondary" className="text-muted-foreground">
+            {example.subtitle}
+          </Text>
+        </div>
+      </ModalHeader>
+
+      <ModalBody className="space-y-4">
+        <Box
+          outlined
+          rounded
+          className="aspect-[16/10] w-full max-h-[340px] overflow-hidden"
+        >
+          <RealWorldMockup example={example} creativeRef={creativeRef} />
+        </Box>
+
+        <Paragraph size="xs" className="text-[13px] leading-relaxed text-muted-foreground">
+          <strong className="text-foreground">Why SVG: </strong>
+          {example.whySvg}
+        </Paragraph>
+
+        <SyntaxHighlighter
+          language="tsx"
+          title={example.filename}
+          code={example.code}
+        />
+      </ModalBody>
+
+      <ModalFooter className="flex flex-wrap items-center justify-between gap-2">
+        <Stack direction="row" flexWrap="wrap" alignItems="center" spacing={6}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleCopySvg}
+            className="gap-1.5"
+          >
+            <ButtonIcon>
+              {svgCopied ? (
+                <Check aria-hidden="true" />
+              ) : (
+                <FileCode2 aria-hidden="true" />
+              )}
+            </ButtonIcon>
+            <ButtonText>{svgCopied ? 'SVG Copied' : 'Copy SVG'}</ButtonText>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleDownloadSvg}
+            className="gap-1.5"
+          >
+            <ButtonIcon>
+              <Download aria-hidden="true" />
+            </ButtonIcon>
+            <ButtonText>SVG</ButtonText>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleDownloadPng}
+            isPending={exportingPng}
+            isPendingText="Exporting…"
+          >
+            PNG 2×
+          </Button>
+        </Stack>
+
+        <Stack direction="row" flexWrap="wrap" alignItems="center" spacing={8}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onOpenStudio}
+            className="gap-1.5"
+          >
+            <ButtonIcon>
+              <ExternalLink aria-hidden="true" />
+            </ButtonIcon>
+            <ButtonText>Open in Studio</ButtonText>
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={handleCopyCode}
+            className="gap-1.5"
+          >
+            <ButtonIcon>
+              {copied ? (
+                <Check aria-hidden="true" />
+              ) : (
+                <Copy aria-hidden="true" />
+              )}
+            </ButtonIcon>
+            <ButtonText>{copied ? 'Copied' : 'Copy Code'}</ButtonText>
+          </Button>
+        </Stack>
+      </ModalFooter>
+    </Modal>
+  );
+}
+
+function PresetSwatchCard({
+  example,
+  backdrop,
   onPreview,
 }: {
-  example: ExampleItem;
+  example: PresetItem;
+  backdrop: CardBg;
   onPreview: () => void;
 }) {
   const [copied, setCopied] = useState(false);
@@ -41,22 +388,25 @@ function ExampleCard({
     try {
       await navigator.clipboard.writeText(example.code);
       setCopied(true);
+      toast.success('React snippet copied');
       window.setTimeout(() => setCopied(false), 1600);
     } catch {
-      // ignore clipboard failures
+      toast.error('Clipboard unavailable');
     }
   };
 
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border/60 bg-card shadow-none transition-[border-color,box-shadow] hover:border-border hover:shadow-sm dark:border-white/10 dark:hover:border-white/20">
+    <Card className="cv-auto docs-card group flex h-full min-w-0 flex-col overflow-hidden transition-shadow hover:shadow-[var(--mac-shadow-md)]">
       <button
         type="button"
         onClick={onPreview}
-        className="relative flex min-h-[168px] w-full cursor-zoom-in items-center justify-center overflow-hidden border-b border-border/50 bg-[radial-gradient(circle_at_top,_#1e293b_0%,_#020617_70%)] px-4 py-6 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:border-white/10 sm:min-h-[188px]"
+        className={cn(
+          'relative flex h-[180px] w-full shrink-0 cursor-zoom-in items-center justify-center overflow-hidden border-b border-[var(--hairline)] px-4 py-4',
+          CARD_BG_CLASSES[backdrop]
+        )}
         aria-label={`Preview ${example.title}`}
       >
-        <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(148,163,184,0.22)_1px,transparent_1px)] [background-size:14px_14px]" />
-        <div className="relative z-[1] flex w-full max-w-full items-center justify-center scale-[0.58] sm:scale-[0.68]">
+        <div className="example-preview-fit flex h-full w-full items-center justify-center">
           <CreativeText
             {...creativeProps}
             responsive
@@ -66,73 +416,97 @@ function ExampleCard({
             {example.props.text}
           </CreativeText>
         </div>
-        <span className="absolute bottom-2 right-2 rounded-md bg-black/50 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-200 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
-          Click to enlarge
-        </span>
       </button>
 
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 space-y-1">
-            <h3 className="truncate text-base font-semibold tracking-tight text-foreground">
-              {example.title}
-            </h3>
-            <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
-              {example.description}
-            </p>
-          </div>
-          <Badge variant="secondary" className="shrink-0 text-[11px]">
+      <CardContent className="flex flex-1 flex-col gap-2.5 p-3.5 sm:p-3.5">
+        <Stack direction="row" alignItems="start" justifyContent="between" spacing={8}>
+          <Text strong size="sm" className="truncate font-semibold text-foreground">
+            {example.title}
+          </Text>
+          <Badge variant="secondary" size="sm" className="shrink-0 text-[10px]">
             {example.category}
           </Badge>
-        </div>
-
+        </Stack>
         {fontLabel && (
-          <p className="truncate font-mono text-[11px] text-muted-foreground">
+          <Text
+            size="xs"
+            variant="secondary"
+            className="truncate font-mono text-[11px] text-muted-foreground"
+          >
             {fontLabel}
-          </p>
+          </Text>
         )}
-
-        <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
+        <div className="mt-auto grid grid-cols-2 gap-1.5 pt-1">
           <Button
             type="button"
-            size="sm"
+            size="xs"
             variant="outline"
-            className="w-full gap-1.5"
             onClick={onPreview}
+            className="gap-1"
           >
-            <Eye className="h-3.5 w-3.5 shrink-0" />
-            Preview
+            <ButtonIcon>
+              <Eye aria-hidden="true" />
+            </ButtonIcon>
+            <ButtonText>Preview</ButtonText>
           </Button>
           <Button
             type="button"
-            size="sm"
+            size="xs"
             variant="primary"
-            className="w-full gap-1.5"
             onClick={handleCopy}
+            className="gap-1"
           >
-            {copied ? (
-              <Check className="h-3.5 w-3.5 shrink-0" />
-            ) : (
-              <Copy className="h-3.5 w-3.5 shrink-0" />
-            )}
-            {copied ? 'Copied' : 'Copy code'}
+            <ButtonIcon>
+              {copied ? (
+                <Check aria-hidden="true" />
+              ) : (
+                <Copy aria-hidden="true" />
+              )}
+            </ButtonIcon>
+            <ButtonText>{copied ? 'Copied' : 'Copy'}</ButtonText>
           </Button>
         </div>
-      </div>
-    </article>
+      </CardContent>
+    </Card>
   );
 }
 
 export function ExamplesPage() {
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [rwCategory, setRwCategory] = useState<RealWorldCategory>('All');
+  const [inspectingExample, setInspectingExample] =
+    useState<RealWorldExample | null>(null);
+
+  const [presetCategory, setPresetCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [backdrop, setBackdrop] = useState<CardBg>('dark');
+  const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
 
-  const filteredExamples = useMemo(() => {
+  useEffect(() => {
+    const paramCat = searchParams.get('category');
+    if (
+      paramCat &&
+      REAL_WORLD_CATEGORIES.includes(paramCat as RealWorldCategory)
+    ) {
+      setRwCategory(paramCat as RealWorldCategory);
+    }
+  }, [searchParams]);
+
+  const filteredRealWorld = useMemo(
+    () =>
+      rwCategory === 'All'
+        ? REAL_WORLD_EXAMPLES
+        : REAL_WORLD_EXAMPLES.filter((item) => item.category === rwCategory),
+    [rwCategory]
+  );
+
+  const filteredPresets = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return presetExamples.filter((example) => {
       const matchesCategory =
-        selectedCategory === 'All' || example.category === selectedCategory;
+        presetCategory === 'All' || example.category === presetCategory;
       if (!matchesCategory) return false;
       if (!query) return true;
       const font =
@@ -143,199 +517,332 @@ export function ExamplesPage() {
         example.title.toLowerCase().includes(query) ||
         example.description.toLowerCase().includes(query) ||
         example.category.toLowerCase().includes(query) ||
-        font.toLowerCase().includes(query) ||
-        example.props.text.toLowerCase().includes(query)
+        font.toLowerCase().includes(query)
       );
     });
-  }, [searchQuery, selectedCategory]);
+  }, [searchQuery, presetCategory]);
 
-  const totalCount = presetExamples.length;
-  const visibleCount = filteredExamples.length;
-  const previewExample =
-    previewIndex !== null ? filteredExamples[previewIndex] : undefined;
-  const hasFilters = selectedCategory !== 'All' || Boolean(searchQuery.trim());
+  const displayedPresets = filteredPresets.slice(0, visibleLimit);
+  const hasMorePresets = visibleLimit < filteredPresets.length;
+  const previewPreset =
+    previewIndex !== null ? filteredPresets[previewIndex] : undefined;
+
+  const openInStudio = (id: string) => {
+    navigate(`/?example=${encodeURIComponent(id)}#playground`);
+  };
 
   return (
-    <div className="container max-w-7xl py-10 sm:py-12">
-      <div className="space-y-6 sm:space-y-8">
-        <div className="max-w-2xl">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
-            Text Style Examples
-          </h1>
-          <p className="mt-3 text-base text-muted-foreground sm:mt-4 sm:text-lg">
-            Browse ready-made effects, preview them full-size, and copy the
-            code into your project.
-          </p>
-        </div>
+    <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 sm:py-12">
+      <div className="space-y-8">
+        <Breadcrumb separator="chevron" size="sm">
+          <BreadcrumbItem to="/">Home</BreadcrumbItem>
+          <BreadcrumbItem active>Examples</BreadcrumbItem>
+        </Breadcrumb>
 
-        <div className="sticky top-14 z-20 -mx-4 space-y-3 border-y border-border/50 bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 dark:border-white/10 sm:mx-0 sm:rounded-xl sm:border sm:px-4 sm:py-4">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <FieldInput
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search styles, fonts, or keywords…"
-              className="h-10 pl-9 pr-9"
-              aria-label="Search examples"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                aria-label="Clear search"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </div>
+        <SectionHeader variant="transparent" size="lg" className="max-w-2xl p-0">
+          <SectionHeaderTitle className="text-3xl sm:text-4xl">
+            Real-World Examples
+          </SectionHeaderTitle>
+          <SectionHeaderSubTitle className="text-[15px] leading-relaxed">
+            Practical production UI patterns built with{' '}
+            <strong className="font-semibold text-foreground">
+              react-creative-text
+            </strong>
+            . Inspect the source, export crisp SVGs/PNGs, or load any example
+            straight into the Studio Playground.
+          </SectionHeaderSubTitle>
+        </SectionHeader>
 
-          <div className="flex gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {categories.map((category) => {
-              const active = selectedCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setSelectedCategory(category)}
-                  className={cn(
-                    'shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
-                    active
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'border-border/60 bg-card text-muted-foreground hover:border-border hover:bg-muted hover:text-foreground dark:border-white/10 dark:hover:border-white/20'
-                  )}
-                >
-                  {category}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span>
-              Showing{' '}
-              <span className="font-semibold text-foreground">
-                {visibleCount}
-              </span>{' '}
-              of{' '}
-              <span className="font-semibold text-foreground">{totalCount}</span>{' '}
-              styles
-              {selectedCategory !== 'All' && (
-                <>
-                  {' '}
-                  in{' '}
-                  <span className="font-medium text-foreground">
-                    {selectedCategory}
-                  </span>
-                </>
-              )}
-            </span>
-            {hasFilters && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  setSelectedCategory('All');
-                }}
-                className="font-medium text-foreground underline-offset-2 hover:underline"
-              >
-                Reset filters
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
-          {visibleCount === 0 ? (
-            <div className="col-span-full flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/20 py-16 text-center">
-              <Sparkles className="mb-3 h-6 w-6 text-muted-foreground" />
-              <p className="text-sm font-medium text-foreground">
-                No matching styles
-              </p>
-              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-                Try another keyword or clear the category filter.
-              </p>
-              <Button
+        <Tabs
+          size="sm"
+          aria-label="Examples sections"
+          bodyStyles={{
+            border: 'none',
+            background: 'transparent',
+            boxShadow: 'none',
+            borderRadius: 0,
+            overflow: 'visible',
+          }}
+        >
+          <Tab
+            label={`Real-World UI (${REAL_WORLD_EXAMPLES.length})`}
+            value="real-world"
+            className="space-y-5 p-0 pt-2.5"
+          >
+            <div>
+              <ToggleGroup
+                type="single"
                 size="sm"
-                variant="outline"
-                className="mt-4"
-                onClick={() => {
-                  setSearchQuery('');
-                  setSelectedCategory('All');
+                value={[rwCategory]}
+                aria-label="Filter real-world examples"
+                onValueChange={(next) => {
+                  const sel = next[0];
+                  if (sel) setRwCategory(sel as RealWorldCategory);
                 }}
+                className="flex-wrap justify-start"
               >
-                Clear filters
-              </Button>
+                {REAL_WORLD_CATEGORIES.map((cat) => (
+                  <ToggleGroupItem
+                    key={cat}
+                    value={cat}
+                    className="whitespace-nowrap text-xs"
+                  >
+                    {cat}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
             </div>
-          ) : (
-            filteredExamples.map((example, index) => (
-              <ExampleCard
-                key={`${example.category}-${example.title}-${index}`}
-                example={example}
-                onPreview={() => setPreviewIndex(index)}
-              />
-            ))
-          )}
-        </div>
 
-        <Card className="docs-card">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Sparkles className="h-5 w-5" />
-              Popular Google Fonts
-            </CardTitle>
-            <CardDescription>
-              Fonts that pair well with CreativeText effects
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-2">
-              {popularFonts.map((font) => (
-                <Badge
-                  key={font}
-                  variant="outline"
-                  className="cursor-pointer px-2.5 py-1 text-xs font-normal"
-                  onClick={() => setSearchQuery(font)}
-                >
-                  {font}
-                </Badge>
+            <div className="grid gap-6 lg:grid-cols-2">
+              {filteredRealWorld.map((example) => (
+                <RealWorldCard
+                  key={example.id}
+                  example={example}
+                  onInspect={() => setInspectingExample(example)}
+                  onOpenStudio={() => openInStudio(example.id)}
+                />
               ))}
             </div>
-          </CardContent>
-        </Card>
+          </Tab>
 
-        <Card className="docs-card overflow-hidden">
-          <CardHeader>
-            <CardTitle className="text-lg">How to use</CardTitle>
-            <CardDescription>
-              Import from the package — styles load automatically (v1.3+)
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-2">
-                <h4 className="text-sm font-semibold">1. Install</h4>
-                <SyntaxHighlighter
-                  language="bash"
-                  code={`npm install react-creative-text`}
-                />
-              </div>
-              <div className="space-y-2">
-                <h4 className="text-sm font-semibold">2. Import</h4>
-                <SyntaxHighlighter
-                  language="tsx"
-                  code={`import { CreativeText } from 'react-creative-text';`}
-                />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+          <Tab
+            label={`Style Presets (${presetExamples.length})`}
+            value="presets"
+            className="space-y-5 p-0 pt-2.5"
+          >
+            <Card className="docs-card">
+              <CardContent className="space-y-3 p-3.5 sm:p-4">
+                <div className="flex flex-col gap-2.5 md:flex-row md:flex-nowrap md:items-center">
+                  <div className="relative min-w-0 flex-1">
+                    <Search
+                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <FieldInput
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        setVisibleLimit(PAGE_SIZE);
+                      }}
+                      placeholder="Search preset name or font family…"
+                      className="pl-9 pr-9"
+                      aria-label="Search presets"
+                    />
+                    {searchQuery && (
+                      <CloseButton
+                        size="sm"
+                        aria-label="Clear search"
+                        onClick={() => setSearchQuery('')}
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2"
+                      />
+                    )}
+                  </div>
+
+                  <Stack direction="row" alignItems="center" spacing={8} className="shrink-0">
+                    <Dropdown
+                      value={presetCategory}
+                      onValueChange={(next) => {
+                        setPresetCategory(next);
+                        setVisibleLimit(PAGE_SIZE);
+                      }}
+                      placeholder="All categories"
+                      className="w-auto shrink-0"
+                    >
+                      <Dropdown.Trigger className="min-w-[175px]">
+                        <Dropdown.Value />
+                      </Dropdown.Trigger>
+                      <Dropdown.Content className="max-h-72 overflow-y-auto">
+                        <Dropdown.Label>Categories</Dropdown.Label>
+                        {allCategories
+                          .filter((c) => c !== 'Featured')
+                          .map((cat) => (
+                            <Dropdown.Item key={cat} value={cat}>
+                              {cat} (
+                              {cat === 'All'
+                                ? presetExamples.length
+                                : (CATEGORY_COUNTS[cat] ?? 0)}
+                              )
+                            </Dropdown.Item>
+                          ))}
+                      </Dropdown.Content>
+                    </Dropdown>
+
+                    <ToggleGroup
+                      type="single"
+                      size="sm"
+                      value={[backdrop]}
+                      aria-label="Card backdrop"
+                      onValueChange={(next) => {
+                        const sel = next[0];
+                        if (sel) setBackdrop(sel as CardBg);
+                      }}
+                    >
+                      {(['dark', 'light', 'aurora'] as CardBg[]).map((bg) => (
+                        <ToggleGroupItem
+                          key={bg}
+                          value={bg}
+                          aria-label={`${bg} backdrop`}
+                          className="h-6 px-1.5"
+                        >
+                          <span
+                            className={cn(
+                              'block h-3.5 w-3.5 rounded-[4px] border border-black/20 dark:border-white/25',
+                              CARD_BG_CLASSES[bg]
+                            )}
+                            aria-hidden="true"
+                          />
+                        </ToggleGroupItem>
+                      ))}
+                    </ToggleGroup>
+                  </Stack>
+                </div>
+
+                <div className="no-scrollbar overflow-x-auto pb-0.5">
+                  <ToggleGroup
+                    type="single"
+                    size="sm"
+                    value={[presetCategory]}
+                    aria-label="Quick category filter"
+                    onValueChange={(next) => {
+                      const sel = next[0];
+                      if (sel) {
+                        setPresetCategory(sel);
+                        setVisibleLimit(PAGE_SIZE);
+                      }
+                    }}
+                    className="flex-nowrap justify-start"
+                  >
+                    {categories
+                      .filter((c) => c !== 'Featured')
+                      .map((category) => (
+                        <ToggleGroupItem
+                          key={category}
+                          value={category}
+                          className="whitespace-nowrap text-xs"
+                        >
+                          {category}
+                        </ToggleGroupItem>
+                      ))}
+                  </ToggleGroup>
+                </div>
+              </CardContent>
+            </Card>
+
+            {filteredPresets.length === 0 ? (
+              <Empty className="py-12">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <Sparkles />
+                  </EmptyMedia>
+                  <EmptyTitle>No matching presets</EmptyTitle>
+                  <EmptyDescription>
+                    Try another keyword or clear your filters.
+                  </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setPresetCategory('All');
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                </EmptyContent>
+              </Empty>
+            ) : (
+              <>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {displayedPresets.map((example, index) => (
+                    <PresetSwatchCard
+                      key={`${example.category}-${example.title}-${index}`}
+                      example={example}
+                      backdrop={backdrop}
+                      onPreview={() => setPreviewIndex(index)}
+                    />
+                  ))}
+                </div>
+
+                {hasMorePresets && (
+                  <div className="flex justify-center pt-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="md"
+                      rounded
+                      onClick={() =>
+                        setVisibleLimit((prev) => prev + PAGE_SIZE)
+                      }
+                      className="gap-1.5"
+                    >
+                      <ButtonIcon>
+                        <Plus aria-hidden="true" />
+                      </ButtonIcon>
+                      <ButtonText>
+                        Load{' '}
+                        {Math.min(
+                          PAGE_SIZE,
+                          filteredPresets.length - displayedPresets.length
+                        )}{' '}
+                        more ({filteredPresets.length - displayedPresets.length}{' '}
+                        left)
+                      </ButtonText>
+                    </Button>
+                  </div>
+                )}
+              </>
+            )}
+
+            <Card className="docs-card">
+              <CardContent className="flex flex-wrap items-center gap-2 p-4 sm:p-4">
+                <Text
+                  size="xs"
+                  variant="secondary"
+                  className="mr-1 font-medium text-muted-foreground"
+                >
+                  Popular fonts:
+                </Text>
+                {popularFonts.map((font) => (
+                  <Button
+                    key={font}
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    className="h-auto p-0 hover:bg-transparent"
+                    onClick={() => {
+                      setSearchQuery(font);
+                      setPresetCategory('All');
+                      setVisibleLimit(PAGE_SIZE);
+                    }}
+                  >
+                    <Tag variant="secondary" size="sm" className="cursor-pointer">
+                      <TagText>{font}</TagText>
+                    </Tag>
+                  </Button>
+                ))}
+              </CardContent>
+            </Card>
+          </Tab>
+        </Tabs>
       </div>
 
-      {previewExample && (
+      {inspectingExample && (
+        <RealWorldInspectModal
+          example={inspectingExample}
+          onClose={() => setInspectingExample(null)}
+          onOpenStudio={() => {
+            setInspectingExample(null);
+            openInStudio(inspectingExample.id);
+          }}
+        />
+      )}
+
+      {previewPreset && (
         <PreviewDialog
-          example={previewExample}
+          example={previewPreset}
           open
           onClose={() => setPreviewIndex(null)}
         />

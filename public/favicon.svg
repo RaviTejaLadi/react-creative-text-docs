@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <!-- Deep macOS sapphire-obsidian base -->
+    <linearGradient id="bg-base" x1="64" y1="24" x2="448" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="48%" stop-color="#132347" />
+      <stop offset="100%" stop-color="#0A1020" />
+    </linearGradient>
+
+    <!-- Upper-right luminous cyan-cobalt glow -->
+    <radialGradient id="glow-blue" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(402 96) rotate(135) scale(360)">
+      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.78" />
+      <stop offset="52%" stop-color="#2563EB" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#2563EB" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Lower-left violet-magenta warmth -->
+    <radialGradient id="glow-violet" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(104 416) rotate(-40) scale(320)">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.62" />
+      <stop offset="55%" stop-color="#6366F1" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Subtle top glass sheen -->
+    <linearGradient id="sheen" x1="256" y1="16" x2="256" y2="235" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22" />
+      <stop offset="65%" stop-color="#FFFFFF" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Inner rim border -->
+    <linearGradient id="rim" x1="256" y1="20" x2="256" y2="492" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.46" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.32" />
+    </linearGradient>
+
+    <!-- Extruded depth layer behind T -->
+    <linearGradient id="t-depth" x1="132" y1="106" x2="392" y2="364" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="55%" stop-color="#818CF8" />
+      <stop offset="100%" stop-color="#C084FC" />
+    </linearGradient>
+
+    <!-- Porcelain white foreground T -->
+    <linearGradient id="t-front" x1="256" y1="100" x2="256" y2="338" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#DCE6F8" />
+    </linearGradient>
+
+    <!-- Expressive SVG Bezier ribbon gradient -->
+    <linearGradient id="ribbon" x1="118" y1="418" x2="394" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="50%" stop-color="#A78BFA" />
+      <stop offset="100%" stop-color="#FB7185" />
+    </linearGradient>
+
+    <!-- Sparkle accent -->
+    <linearGradient id="spark" x1="398" y1="62" x2="450" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+
+    <!-- True macOS continuous squircle clip -->
+    <clipPath id="squircle">
+      <path d="M148 16 H364 C448 16 496 64 496 148 V364 C496 448 448 496 364 496 H148 C64 496 16 448 16 364 V148 C16 64 64 16 148 16 Z" />
+    </clipPath>
+
+    <filter id="t-shadow" x="72" y="76" width="368" height="316" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#040814" flood-opacity="0.52" />
+    </filter>
+  </defs>
+
+  <g clip-path="url(#squircle)">
+    <rect x="16" y="16" width="480" height="480" fill="url(#bg-base)" />
+    <rect x="16" y="16" width="480" height="480" fill="url(#glow-blue)" />
+    <rect x="16" y="16" width="480" height="480" fill="url(#glow-violet)" />
+
+    <!-- Subtle optical guide grid curves (hints vector canvas) -->
+    <path d="M16 356 Q 256 296 496 356" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="2" fill="none" />
+    <path d="M16 148 Q 256 208 496 148" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="2" fill="none" />
+
+    <!-- Upper specular glass highlight -->
+    <path d="M16 16 H496 V196 C380 250 132 250 16 196 Z" fill="url(#sheen)" />
+
+    <!-- Layered extruded back T (offset for SVG 3D shadow motif) -->
+    <g transform="translate(18 18)" opacity="0.9">
+      <path d="M128 106 H364 C376.15 106 386 115.85 386 128 V150 C386 162.15 376.15 172 364 172 H278 V314 C278 326.15 268.15 336 256 336 H232 C219.85 336 210 326.15 210 314 V172 H128 C115.85 172 106 162.15 106 150 V128 C106 115.85 115.85 106 128 106 Z" fill="url(#t-depth)" />
+    </g>
+
+    <!-- Primary crisp white T glyph -->
+    <g filter="url(#t-shadow)">
+      <path d="M128 102 H364 C376.15 102 386 111.85 386 124 V146 C386 158.15 376.15 168 364 168 H278 V310 C278 322.15 268.15 332 256 332 H232 C219.85 332 210 322.15 210 310 V168 H128 C115.85 168 106 158.15 106 146 V124 C106 111.85 115.85 102 128 102 Z" fill="url(#t-front)" />
+    </g>
+
+    <!-- Expressive gradient Bezier underline swoosh -->
+    <path d="M126 418 C192 388 320 388 386 418" stroke="url(#ribbon)" stroke-width="26" stroke-linecap="round" fill="none" />
+
+    <!-- Clean sparkle accent positioned cleanly in upper-right quadrant -->
+    <path d="M418 58 C421 76 426 81 444 84 C426 87 421 92 418 110 C415 92 410 87 392 84 C410 81 415 76 418 58 Z" fill="url(#spark)" />
+  </g>
+
+  <!-- Crisp inner rim stroke for macOS glass bezel polish -->
+  <path d="M148 20 H364 C446 20 492 66 492 148 V364 C492 446 446 492 364 492 H148 C66 492 20 446 20 364 V148 C20 66 66 20 148 20 Z" stroke="url(#rim)" stroke-width="8" fill="none" />
+</svg>

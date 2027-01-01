@@ -1,4 +1,4 @@
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { ToggleGroup, ToggleGroupItem } from 'kalki-ui';
 import { cn } from '@/lib/utils';
 
 export type OptionPill<T extends string> = {
@@ -24,18 +24,21 @@ export function OptionPills<T extends string>({
   return (
     <ToggleGroup
       type="single"
-      value={value}
+      size="sm"
+      value={[value]}
       aria-label={ariaLabel}
       onValueChange={(next) => {
-        if (next) onChange(next as T);
+        const selected = next[0];
+        if (selected) onChange(selected as T);
       }}
-      className={cn('border border-border/45', className)}
+      className={cn('w-full justify-start', className)}
     >
       {options.map((option) => (
         <ToggleGroupItem
           key={option.value}
           value={option.value}
           aria-label={option.label}
+          className="text-xs"
         >
           {option.label}
         </ToggleGroupItem>

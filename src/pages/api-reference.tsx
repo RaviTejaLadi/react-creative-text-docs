@@ -1,469 +1,685 @@
+import { useMemo, useState } from 'react';
+import { Code2, Download, Search, Sparkles, Type } from 'lucide-react';
 import {
+  Alert,
+  AlertBody,
+  AlertHeader,
   Badge,
+  Breadcrumb,
+  BreadcrumbItem,
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
+  CloseButton,
+  Code,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  JsonViewer,
+  ListGroupItem,
+  ListGroups,
+  Paragraph,
+  SectionHeader,
+  SectionHeaderSubTitle,
+  SectionHeaderTitle,
+  Tab,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableRow,
+  Tabs,
+  Tag,
+  TagText,
+  ToggleGroup,
+  ToggleGroupItem,
 } from 'kalki-ui';
 import { SyntaxHighlighter } from '@/components/SyntaxHighLighter/SyntaxHighLighter';
+import { FieldInput } from '@/components/fields';
+import { PACKAGE_VERSION } from '@/lib/site';
 
-const props = [
+type PropGroup =
+  | 'All'
+  | 'Content'
+  | 'Typography'
+  | 'Color'
+  | 'Effects'
+  | 'Motion'
+  | 'Transform'
+  | 'Layout'
+  | 'Fonts & A11y';
+
+interface PropDoc {
+  name: string;
+  group: Exclude<PropGroup, 'All'>;
+  type: string;
+  required?: boolean;
+  defaultValue: string;
+  description: string;
+}
+
+const PROP_DOCS: PropDoc[] = [
   {
     name: 'children',
+    group: 'Content',
     type: 'string',
     required: true,
-    default: '-',
-    description: 'The text content to render as SVG',
+    defaultValue: '—',
+    description:
+      'Text content to render as SVG. Supports multi-line text using \\n.',
   },
   {
     name: 'fontFamily',
+    group: 'Typography',
     type: 'string',
-    required: false,
-    default: '"Arial"',
-    description: 'Google Font family name or web-safe / system font',
+    defaultValue: '"Arial"',
+    description: 'Google Font family name or system font stack.',
   },
   {
     name: 'fontSize',
+    group: 'Typography',
     type: 'number | string',
-    required: false,
-    default: '"24px"',
-    description: 'Font size (numbers are px; strings support CSS units / clamp())',
-  },
-  {
-    name: 'color',
-    type: 'string',
-    required: false,
-    default: '"white"',
-    description: 'Fill color (ignored when gradient is set)',
-  },
-  {
-    name: 'strokeColor',
-    type: 'string',
-    required: false,
-    default: '"black"',
-    description: 'Stroke / outline color',
-  },
-  {
-    name: 'strokeWidth',
-    type: 'number',
-    required: false,
-    default: '2',
-    description: 'Stroke width in pixels (0 disables stroke)',
-  },
-  {
-    name: 'shadow',
-    type: 'boolean | ShadowConfig',
-    required: false,
-    default: 'true',
-    description: 'true = default shadow; false = off; object = custom',
-  },
-  {
-    name: 'gradient',
-    type: 'GradientConfig',
-    required: false,
-    default: '-',
-    description: 'Linear gradient fill; replaces color when set',
-  },
-  {
-    name: 'animation',
-    type: '"none" | "fade" | "slide" | "bounce" | "glow"',
-    required: false,
-    default: '"none"',
+    defaultValue: '"24px"',
     description:
-      'Scoped animation (does not use Tailwind class names). Respects prefers-reduced-motion',
+      'Numbers are px; strings support CSS units (rem, clamp(), etc.).',
   },
   {
-    name: 'responsive',
-    type: 'boolean',
-    required: false,
-    default: 'true',
-    description: 'When true, SVG width is 100% of its container',
-  },
-  {
-    name: 'maxWidth',
+    name: 'fontWeight',
+    group: 'Typography',
     type: 'number | string',
-    required: false,
-    default: '-',
-    description: 'Max width of the wrapper (numbers are px)',
+    defaultValue: '"normal"',
+    description: 'Font weight; auto-requested from Google Fonts with fallback.',
   },
   {
-    name: 'className',
-    type: 'string',
-    required: false,
-    default: '-',
-    description: 'Host classes on the root (Tailwind, CSS modules, CSS-in-JS)',
+    name: 'fontStyle',
+    group: 'Typography',
+    type: '"normal" | "italic"',
+    defaultValue: '"normal"',
+    description: 'Font style; italic axis requested with graceful fallback.',
   },
   {
-    name: 'style',
-    type: 'CSSProperties',
-    required: false,
-    default: '-',
-    description: 'Inline styles on the root; merged after package layout defaults',
+    name: 'textAlign',
+    group: 'Typography',
+    type: '"left" | "center" | "right"',
+    defaultValue: '"center"',
+    description:
+      'Horizontal alignment (especially useful for multi-line text).',
   },
   {
-    name: 'onFontLoad',
-    type: '() => void',
-    required: false,
-    default: '-',
-    description: 'Called when the font is available (or already cached)',
-  },
-  {
-    name: 'onFontError',
-    type: '(error: unknown) => void',
-    required: false,
-    default: '-',
-    description: 'Called when font loading fails; fallbackFont is still used',
-  },
-  {
-    name: 'fallbackFont',
-    type: 'string',
-    required: false,
-    default: '"Arial, sans-serif"',
-    description: 'Font stack while loading or if Google Fonts fails',
+    name: 'textDecoration',
+    group: 'Typography',
+    type: '"none" | "underline" | "line-through" | "overline"',
+    defaultValue: '"none"',
+    description: 'SVG text decoration line.',
   },
   {
     name: 'letterSpacing',
+    group: 'Typography',
     type: 'number | string',
-    required: false,
-    default: '"normal"',
-    description: 'Letter spacing (numbers are px)',
+    defaultValue: '"normal"',
+    description: 'Letter spacing (numbers are treated as px).',
   },
   {
     name: 'lineHeight',
+    group: 'Typography',
     type: 'number | string',
-    required: false,
-    default: '1.2',
-    description: 'Used when measuring the SVG viewBox',
+    defaultValue: '1.2',
+    description:
+      'Multiplier used for multi-line <tspan> stacking and viewBox height.',
   },
   {
     name: 'textTransform',
-    type: '"none" | "uppercase" | "lowercase" | "capitalize"',
-    required: false,
-    default: '"none"',
-    description: 'CSS text-transform on the SVG text',
+    group: 'Typography',
+    type: 'TextTransformType',
+    defaultValue: '"none"',
+    description:
+      'CSS text-transform: none | uppercase | lowercase | capitalize.',
+  },
+  {
+    name: 'color',
+    group: 'Color',
+    type: 'string',
+    defaultValue: '"white"',
+    description: 'Fill color of the text (ignored when gradient is provided).',
+  },
+  {
+    name: 'gradient',
+    group: 'Color',
+    type: 'GradientConfig',
+    defaultValue: '—',
+    description:
+      'Linear or radial gradient with angle, custom stops, and animation.',
   },
   {
     name: 'opacity',
+    group: 'Color',
     type: 'number',
-    required: false,
-    default: '1',
-    description: 'SVG opacity from 0 to 1',
+    defaultValue: '1',
+    description: 'Overall SVG opacity from 0 to 1.',
+  },
+  {
+    name: 'strokeColor',
+    group: 'Effects',
+    type: 'string',
+    defaultValue: '"black"',
+    description: 'Outline color painted via paintOrder="stroke fill".',
+  },
+  {
+    name: 'strokeWidth',
+    group: 'Effects',
+    type: 'number',
+    defaultValue: '2',
+    description: 'Stroke width in px. Set to 0 to disable the outline.',
+  },
+  {
+    name: 'shadow',
+    group: 'Effects',
+    type: 'boolean | ShadowConfig | ShadowConfig[]',
+    defaultValue: 'true',
+    description:
+      'Single shadow, default shadow, off, or layered array for 3D/neon.',
+  },
+  {
+    name: 'animation',
+    group: 'Motion',
+    type: 'AnimationType',
+    defaultValue: '"none"',
+    description: 'none | fade | slide | pop | bounce | float | glow | shimmer.',
+  },
+  {
+    name: 'animationDuration',
+    group: 'Motion',
+    type: 'number | string',
+    defaultValue: 'preset',
+    description: 'Override animation duration (numbers are seconds).',
+  },
+  {
+    name: 'animationDelay',
+    group: 'Motion',
+    type: 'number | string',
+    defaultValue: '0',
+    description: 'Delay before starting animation (numbers are seconds).',
+  },
+  {
+    name: 'animationIterationCount',
+    group: 'Motion',
+    type: 'number | "infinite"',
+    defaultValue: 'preset',
+    description: 'Override animation iteration count.',
   },
   {
     name: 'rotation',
+    group: 'Transform',
     type: 'number',
-    required: false,
-    default: '0',
-    description: 'Rotation in degrees (applied to the SVG)',
+    defaultValue: '0',
+    description: 'Rotation in degrees inside an auto-expanded SVG viewBox.',
   },
   {
     name: 'skew',
+    group: 'Transform',
     type: '{ x?: number; y?: number }',
-    required: false,
-    default: '{ x: 0, y: 0 }',
-    description: 'Skew in degrees along X and/or Y',
+    defaultValue: '{ x: 0, y: 0 }',
+    description:
+      'Horizontal and vertical skew in degrees without edge clipping.',
+  },
+  {
+    name: 'padding',
+    group: 'Transform',
+    type: 'number',
+    defaultValue: '0',
+    description:
+      'Extra padding in SVG user units beyond auto stroke/shadow bleed.',
+  },
+  {
+    name: 'responsive',
+    group: 'Layout',
+    type: 'boolean',
+    defaultValue: 'true',
+    description: 'Stretches SVG width to 100% of container when true.',
+  },
+  {
+    name: 'maxWidth',
+    group: 'Layout',
+    type: 'number | string',
+    defaultValue: '—',
+    description: 'Max width of the root wrapper (numbers are px).',
+  },
+  {
+    name: 'preserveAspectRatio',
+    group: 'Layout',
+    type: 'string',
+    defaultValue: '"xMidYMid meet"',
+    description: 'SVG preserveAspectRatio attribute.',
+  },
+  {
+    name: 'className',
+    group: 'Layout',
+    type: 'string',
+    defaultValue: '—',
+    description: 'Extra classes forwarded to the root wrapper.',
+  },
+  {
+    name: 'style',
+    group: 'Layout',
+    type: 'CSSProperties',
+    defaultValue: '—',
+    description: 'Inline styles merged onto the root wrapper.',
+  },
+  {
+    name: 'onFontLoad',
+    group: 'Fonts & A11y',
+    type: '() => void',
+    defaultValue: '—',
+    description:
+      'Fires once requested font loads (or if cached). Ref-stabilized.',
+  },
+  {
+    name: 'onFontError',
+    group: 'Fonts & A11y',
+    type: '(error: unknown) => void',
+    defaultValue: '—',
+    description: 'Fires on font failure; text falls back to fallbackFont.',
+  },
+  {
+    name: 'fallbackFont',
+    group: 'Fonts & A11y',
+    type: 'string',
+    defaultValue: '"Arial, sans-serif"',
+    description: 'Font stack shown while loading or if font fetch fails.',
+  },
+  {
+    name: 'selectable',
+    group: 'Fonts & A11y',
+    type: 'boolean',
+    defaultValue: 'false',
+    description: 'Allow users to highlight and copy the rendered SVG text.',
+  },
+  {
+    name: 'decorative',
+    group: 'Fonts & A11y',
+    type: 'boolean',
+    defaultValue: 'false',
+    description:
+      'Sets aria-hidden="true" and omits <title> for decorative graphics.',
   },
 ];
 
-const examples = [
-  {
-    title: 'Basic text',
-    code: `<CreativeText>
-  Hello World
-</CreativeText>`,
-    description: 'Defaults: Arial, 24px, white fill, stroke, shadow',
-  },
-  {
-    title: 'Custom font',
-    code: `<CreativeText fontFamily="Righteous" fontSize="64px">
-  Custom Font
-</CreativeText>`,
-    description: 'Google Font loaded on demand',
-  },
-  {
-    title: 'Stroke + color',
-    code: `<CreativeText
-  color="#ff6b6b"
-  strokeColor="#4ecdc4"
-  strokeWidth={6}
->
-  Colorful Text
-</CreativeText>`,
-    description: 'Custom fill and outline',
-  },
-  {
-    title: 'Gradient + animation',
-    code: `<CreativeText
-  fontFamily="Bungee"
-  fontSize="72px"
-  gradient={{ colors: ['#ff6b6b', '#4ecdc4'], direction: 'horizontal' }}
-  animation="fade"
-  shadow={false}
->
-  Gradient
-</CreativeText>`,
-    description: 'Gradient fill with scoped fade animation',
-  },
+const GROUPS: PropGroup[] = [
+  'All',
+  'Content',
+  'Typography',
+  'Color',
+  'Effects',
+  'Motion',
+  'Transform',
+  'Layout',
+  'Fonts & A11y',
 ];
+
+const JSON_CONFIG_SAMPLE = {
+  gradient: {
+    type: 'linear',
+    colors: ['#38bdf8', '#818cf8', '#f472b6'],
+    angle: 120,
+    stops: [0, 50, 100],
+    animated: true,
+  },
+  neonShadowStack: [
+    { offsetX: 0, offsetY: 0, blur: 6, color: '#00e5ff', opacity: 0.95 },
+    { offsetX: 0, offsetY: 0, blur: 18, color: '#00e5ff', opacity: 0.6 },
+  ],
+  extrudeShadowStack: [
+    { offsetX: 2, offsetY: 2, blur: 0, color: '#1e1b4b', opacity: 1 },
+    { offsetX: 4, offsetY: 4, blur: 0, color: '#1e1b4b', opacity: 0.9 },
+    { offsetX: 6, offsetY: 6, blur: 0, color: '#1e1b4b', opacity: 0.8 },
+  ],
+  skew: { x: -6, y: 0 },
+};
 
 export function APIReferencePage() {
+  const [group, setGroup] = useState<PropGroup>('All');
+  const [query, setQuery] = useState('');
+
+  const filteredProps = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return PROP_DOCS.filter((p) => {
+      if (group !== 'All' && p.group !== group) return false;
+      if (!q) return true;
+      return (
+        p.name.toLowerCase().includes(q) ||
+        p.type.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
+        p.group.toLowerCase().includes(q)
+      );
+    });
+  }, [group, query]);
+
   return (
     <div className="container max-w-6xl py-10 sm:py-12">
-      <div className="space-y-6 sm:space-y-8">
-        <div className="max-w-2xl">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
+      <div className="space-y-8 sm:space-y-10">
+        <Breadcrumb separator="chevron" size="sm">
+          <BreadcrumbItem to="/">Home</BreadcrumbItem>
+          <BreadcrumbItem active>API Reference</BreadcrumbItem>
+        </Breadcrumb>
+
+        <SectionHeader variant="transparent" size="lg" className="max-w-2xl p-0">
+          <SectionHeaderTitle className="text-3xl sm:text-4xl">
             API Reference
-          </h1>
-          <p className="mt-3 text-base text-muted-foreground sm:mt-4 sm:text-lg">
-            Complete documentation for CreativeText (v1.3). Props also have
-            JSDoc in the published types for editor IntelliSense.
-          </p>
-        </div>
+          </SectionHeaderTitle>
+          <SectionHeaderSubTitle className="text-[15px] leading-relaxed">
+            Complete reference for <Code variant="primary">CreativeText</Code>{' '}
+            (v{PACKAGE_VERSION}) props, exported utilities, TypeScript
+            interfaces, and config schemas. All standard{' '}
+            <Code>HTMLAttributes&lt;HTMLDivElement&gt;</Code> and{' '}
+            <Code>ref</Code> are forwarded.
+          </SectionHeaderSubTitle>
+        </SectionHeader>
+
+        <Alert variant="success">
+          <AlertHeader className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>100% Backwards Compatible</span>
+          </AlertHeader>
+          <AlertBody>
+            Every v1.2/v1.3 prop continues to work unchanged while unlocking
+            multi-line <Code>\n</Code> text, <Code>fontWeight</Code>,{' '}
+            <Code>fontStyle</Code>, layered <Code>ShadowConfig[]</Code>,
+            radial/angled/animated gradients, and built-in SVG/PNG export
+            utilities.
+          </AlertBody>
+        </Alert>
 
         <Card className="docs-card overflow-hidden">
-          <CardHeader>
-            <CardTitle>CreativeText</CardTitle>
-            <CardDescription>
-              SVG text with strokes, shadows, gradients, Google Fonts, and
-              scoped animations
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-6">
+          <CardHeader className="space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 className="mb-3 text-lg font-semibold">Import</h3>
-                <SyntaxHighlighter
-                  language="tsx"
-                  code={`import { CreativeText } from 'react-creative-text';
-import type {
-  CreativeTextProps,
-  ShadowConfig,
-  GradientConfig,
-  AnimationType,
-} from 'react-creative-text';`}
-                />
+                <CardTitle>Component Props</CardTitle>
+                <CardDescription>
+                  Showing {filteredProps.length} of {PROP_DOCS.length} props
+                </CardDescription>
               </div>
-
-              <div>
-                <h3 className="mb-3 text-lg font-semibold">Props</h3>
-                <Table>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell isHeader>Prop</TableCell>
-                      <TableCell isHeader>Type</TableCell>
-                      <TableCell isHeader>Required</TableCell>
-                      <TableCell isHeader>Default</TableCell>
-                      <TableCell isHeader>Description</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {props.map((prop) => (
-                      <TableRow key={prop.name}>
-                        <TableCell className="font-mono font-medium text-foreground">
-                          {prop.name}
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            variant="outline"
-                            className="max-w-[12rem] whitespace-normal break-all font-mono text-xs sm:max-w-none"
-                          >
-                            {prop.type}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          {prop.required ? (
-                            <Badge variant="danger" className="text-xs">
-                              Required
-                            </Badge>
-                          ) : (
-                            <Badge variant="secondary" className="text-xs">
-                              Optional
-                            </Badge>
-                          )}
-                        </TableCell>
-                        <TableCell className="font-mono text-sm">
-                          {prop.default}
-                        </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">
-                          {prop.description}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+              <div className="relative w-full sm:w-72">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <FieldInput
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Filter props…"
+                  aria-label="Filter props"
+                  className="pl-9 pr-9"
+                />
+                {query && (
+                  <CloseButton
+                    size="sm"
+                    aria-label="Clear filter"
+                    onClick={() => setQuery('')}
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2"
+                  />
+                )}
               </div>
             </div>
+
+            <div>
+              <ToggleGroup
+                type="single"
+                size="sm"
+                value={[group]}
+                aria-label="Filter props by category"
+                onValueChange={(next) => {
+                  const selected = next[0];
+                  if (selected) setGroup(selected as PropGroup);
+                }}
+                className="flex-wrap justify-start"
+              >
+                {GROUPS.map((g) => (
+                  <ToggleGroupItem
+                    key={g}
+                    value={g}
+                    className="whitespace-nowrap text-xs"
+                  >
+                    {g}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </div>
+          </CardHeader>
+
+          <CardContent className="p-0 sm:px-6 sm:pb-6">
+            {filteredProps.length === 0 ? (
+              <div className="p-6">
+                <Empty className="py-10">
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon">
+                      <Search />
+                    </EmptyMedia>
+                    <EmptyTitle>
+                      No props match &ldquo;{query}&rdquo;
+                    </EmptyTitle>
+                    <EmptyDescription>
+                      Try clearing your search or switching back to All.
+                    </EmptyDescription>
+                  </EmptyHeader>
+                  <EmptyContent>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setQuery('');
+                        setGroup('All');
+                      }}
+                    >
+                      Reset filters
+                    </Button>
+                  </EmptyContent>
+                </Empty>
+              </div>
+            ) : (
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell isHeader>Prop</TableCell>
+                    <TableCell isHeader>Type</TableCell>
+                    <TableCell isHeader>Default</TableCell>
+                    <TableCell isHeader>Description</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {filteredProps.map((prop) => (
+                    <TableRow key={prop.name}>
+                      <TableCell className="whitespace-nowrap">
+                        <div className="flex items-center gap-2">
+                          <Code variant="primary" size="sm">
+                            {prop.name}
+                          </Code>
+                          {prop.required && (
+                            <Badge variant="danger" size="sm">
+                              required
+                            </Badge>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell className="min-w-[160px] font-mono text-xs text-foreground/85">
+                        {prop.type}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground">
+                        {prop.defaultValue}
+                      </TableCell>
+                      <TableCell className="min-w-[220px] text-sm text-muted-foreground">
+                        {prop.description}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
           </CardContent>
         </Card>
 
-        <Card className="docs-card overflow-hidden">
+        <Card className="docs-card">
           <CardHeader>
-            <CardTitle>TypeScript interfaces</CardTitle>
+            <CardTitle className="text-lg">Exported Helper Modules</CardTitle>
             <CardDescription>
-              Published type definitions (with JSDoc on each field)
+              Zero-dependency utilities shipped alongside the component
             </CardDescription>
           </CardHeader>
           <CardContent>
+            <ListGroups size="sm">
+              <ListGroupItem
+                icon={<Type className="h-4 w-4 text-primary" aria-hidden="true" />}
+                label="loadFont() / preloadFonts() / isSystemFont() / clearFontCache()"
+                description="Warm up Google Fonts with automatic single-weight fallback and in-memory deduplication."
+              />
+              <ListGroupItem
+                icon={<Code2 className="h-4 w-4 text-primary" aria-hidden="true" />}
+                label="serializeSvg() / serializeSvgWithFonts() / copyCreativeTextSvg()"
+                description="Serialize crisp standalone SVG markup with embedded @font-face definitions for Figma & Illustrator."
+              />
+              <ListGroupItem
+                icon={<Download className="h-4 w-4 text-primary" aria-hidden="true" />}
+                label="downloadCreativeTextSvg() / downloadCreativeTextPng()"
+                description="One-line client-side downloads with configurable scale (2× retina) and background fill."
+              />
+            </ListGroups>
+          </CardContent>
+        </Card>
+
+        <Tabs
+          size="sm"
+          aria-label="Types, helpers, and JSON schemas"
+          bodyStyles={{
+            border: 'none',
+            background: 'transparent',
+            boxShadow: 'none',
+            borderRadius: 0,
+            overflow: 'visible',
+          }}
+        >
+          <Tab label="TypeScript Types" value="types" className="p-0 pt-2">
             <SyntaxHighlighter
-              language="tsx"
-              code={`export type GoogleFontFamily = string;
-export type DirectionType = 'horizontal' | 'vertical' | 'diagonal';
-export type AnimationType = 'none' | 'fade' | 'slide' | 'bounce' | 'glow';
-export type TextTransformType =
-  | 'none'
-  | 'uppercase'
-  | 'lowercase'
-  | 'capitalize';
+              language="ts"
+              title="react-creative-text/dist/index.d.ts"
+              code={`export type DirectionType =
+  | 'horizontal'
+  | 'vertical'
+  | 'diagonal'
+  | 'diagonal-reverse';
+
+export type GradientType = 'linear' | 'radial';
+
+export type AnimationType =
+  | 'none' | 'fade' | 'slide' | 'pop'
+  | 'bounce' | 'float' | 'glow' | 'shimmer';
+
+export type TextAlignType = 'left' | 'center' | 'right';
+export type TextDecorationType = 'none' | 'underline' | 'line-through' | 'overline';
+export type TextTransformType = 'none' | 'uppercase' | 'lowercase' | 'capitalize';
 
 export interface ShadowConfig {
-  offsetX?: number; // default 2
-  offsetY?: number; // default 2
-  blur?: number;    // default 4
-  color?: string;   // default "rgba(0,0,0,0.5)"
-  opacity?: number; // default 0.8
+  offsetX?: number;  // default 2
+  offsetY?: number;  // default 2
+  blur?: number;     // default 4
+  color?: string;    // default "rgba(0,0,0,0.5)"
+  opacity?: number;  // default 0.8
 }
 
 export interface GradientConfig {
   colors: string[];
+  type?: GradientType;       // default "linear"
   direction?: DirectionType; // default "horizontal"
-}
-
-export interface CreativeTextProps {
-  children: string;
-  fontFamily?: GoogleFontFamily;
-  fontSize?: number | string;
-  color?: string;
-  strokeColor?: string;
-  strokeWidth?: number;
-  shadow?: boolean | ShadowConfig;
-  gradient?: GradientConfig;
-  animation?: AnimationType;
-  responsive?: boolean;
-  maxWidth?: number | string;
-  className?: string;
-  style?: CSSProperties;
-  onFontLoad?: () => void;
-  onFontError?: (error: unknown) => void;
-  fallbackFont?: string;
-  letterSpacing?: number | string;
-  lineHeight?: number | string;
-  textTransform?: TextTransformType;
-  opacity?: number;
-  rotation?: number;
-  skew?: { x?: number; y?: number };
+  angle?: number;            // overrides direction (CSS degrees)
+  stops?: number[];          // optional stop offsets (0–100)
+  animated?: boolean;        // respects prefers-reduced-motion
 }`}
             />
-          </CardContent>
-        </Card>
+          </Tab>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          {examples.map((example) => (
-            <Card
-              key={example.title}
-              className="docs-card min-w-0 overflow-hidden"
-            >
-              <CardHeader>
-                <CardTitle className="text-lg">{example.title}</CardTitle>
-                <CardDescription>{example.description}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <SyntaxHighlighter language="tsx" code={example.code} />
+          <Tab label="Helper Utilities" value="helpers" className="p-0 pt-2">
+            <SyntaxHighlighter
+              language="ts"
+              title="utilities.ts"
+              code={`import {
+  loadFont,
+  preloadFonts,
+  isSystemFont,
+  clearFontCache,
+  serializeSvg,
+  serializeSvgWithFonts,
+  copyCreativeTextSvg,
+  downloadCreativeTextSvg,
+  downloadCreativeTextPng,
+} from 'react-creative-text';
+
+// Font helpers
+await loadFont('Poppins', { weights: [600, 800], italic: false });
+const results = await preloadFonts(['Pacifico', 'Righteous', 'Bungee']);
+isSystemFont('Arial'); // true
+clearFontCache();      // useful in unit tests
+
+// Export helpers (accept either wrapper ref.current or <svg> element)
+const rawMarkup = serializeSvg(wrapperRef.current);
+const standaloneSvg = await serializeSvgWithFonts(wrapperRef.current);
+await copyCreativeTextSvg(wrapperRef.current);          // embeds font by default
+await downloadCreativeTextSvg(wrapperRef.current, 'headline.svg');
+await downloadCreativeTextPng(wrapperRef.current, {
+  filename: 'headline.png',
+  scale: 2,
+  background: '#0b1120',
+});`}
+            />
+          </Tab>
+
+          <Tab label="JSON Config Viewer" value="json" className="p-0 pt-2">
+            <Card className="docs-card">
+              <CardContent className="p-4 sm:p-5">
+                <Paragraph size="sm" className="mb-3 text-sm text-muted-foreground">
+                  Inspect and copy ready-to-use <Code>GradientConfig</Code> and
+                  layered <Code>ShadowConfig[]</Code> payloads (rendered with
+                  Kalki UI&apos;s <Code variant="info">JsonViewer</Code>).
+                </Paragraph>
+                <JsonViewer data={JSON_CONFIG_SAMPLE} indentation={2} />
               </CardContent>
             </Card>
-          ))}
-        </div>
+          </Tab>
+        </Tabs>
 
         <Card className="docs-card">
           <CardHeader>
-            <CardTitle>Style isolation</CardTitle>
+            <CardTitle className="text-lg">
+              Popular Display &amp; Body Fonts
+            </CardTitle>
             <CardDescription>
-              How package CSS behaves in your project
+              Single-weight display fonts automatically fall back gracefully
+              when bold or italic is requested
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <h4 className="font-medium">Scoped modules</h4>
-              <p className="text-sm text-muted-foreground">
-                Animations and layout classes are hashed (
-                <code className="rounded bg-muted px-1">rct_*</code>). There is
-                no global <code className="rounded bg-muted px-1">*</code> reset
-                and no Tailwind-like utility names such as{' '}
-                <code className="rounded bg-muted px-1">animate-bounce</code>.
-              </p>
-            </div>
-            <div className="space-y-2">
-              <h4 className="font-medium">Compose with your stack</h4>
-              <p className="text-sm text-muted-foreground">
-                Pass <code className="rounded bg-muted px-1">className</code> /
-                <code className="rounded bg-muted px-1">style</code> for
-                Tailwind, CSS Modules, styled-components, or Emotion. Host
-                styles apply to the root wrapper.
-              </p>
-            </div>
-            <div className="space-y-2">
-              <h4 className="font-medium">CSS entry points</h4>
-              <SyntaxHighlighter
-                language="ts"
-                code={`// Usually automatic via JS import
-import { CreativeText } from 'react-creative-text';
-
-// Optional explicit import (SSR / edge cases)
-import 'react-creative-text/styles.css';`}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="docs-card">
-          <CardHeader>
-            <CardTitle>Font loading</CardTitle>
-            <CardDescription>
-              How Google Fonts are loaded and managed
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <h4 className="font-medium">Automatic loading</h4>
-              <p className="text-sm text-muted-foreground">
-                When you set{' '}
-                <code className="rounded bg-muted px-1">fontFamily</code>, the
-                component loads the font from Google Fonts if it is not a system
-                font and not already available.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <h4 className="font-medium">Caching</h4>
-              <p className="text-sm text-muted-foreground">
-                Each family is requested at most once per page. Stylesheets stay
-                in the document so later instances reuse them. SSR-safe: loading
-                and measurement run on the client.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <h4 className="font-medium">Popular Google Fonts</h4>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  'Pacifico',
-                  'Righteous',
-                  'Fredoka One',
-                  'Bungee',
-                  'Monoton',
-                  'Creepster',
-                ].map((font) => (
-                  <Badge key={font} variant="secondary" className="text-xs">
-                    {font}
-                  </Badge>
-                ))}
-              </div>
-            </div>
+          <CardContent className="flex flex-wrap gap-2">
+            {[
+              'Poppins',
+              'Bungee',
+              'Righteous',
+              'Playfair Display',
+              'Anton',
+              'Orbitron',
+              'Pacifico',
+              'Dancing Script',
+              'Fredoka One',
+              'Bangers',
+              'Lobster',
+              'Comfortaa',
+            ].map((font) => (
+              <Tag key={font} variant="primary" size="sm">
+                <TagText>{font}</TagText>
+              </Tag>
+            ))}
           </CardContent>
         </Card>
       </div>

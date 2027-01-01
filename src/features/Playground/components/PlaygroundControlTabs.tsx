@@ -1,21 +1,22 @@
-import React, { useState } from 'react';
-import { Move3D, Palette, Sparkles, Type } from 'lucide-react';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/components/ui/tabs';
+import React from 'react';
+import { Badge, Stack, Tab, Tabs, Text } from 'kalki-ui';
 import type {
-  GradientConfig,
-  PlaygroundTextProps,
+  AnimationType,
   ShadowConfig,
+  TextAlignType,
+  TextDecorationType,
+  TextTransformType,
+} from 'react-creative-text';
+import type {
+  PlaygroundGradientConfig,
+  PlaygroundShadowConfig,
+  ShadowPresetMode,
   SkewConfig,
-  TabValue,
 } from '../playground-types';
 import { PlaygroundTypographyTab } from './PlaygroundTypographyTab';
 import { PlaygroundColorsTab } from './PlaygroundColorsTab';
 import { PlaygroundEffectsTab } from './PlaygroundEffectsTab';
+import { PlaygroundMotionTab } from './PlaygroundMotionTab';
 import { PlaygroundTransformTab } from './PlaygroundTransformTab';
 
 interface PlaygroundControlTabsProps {
@@ -23,88 +24,107 @@ interface PlaygroundControlTabsProps {
   setFontFamily: (v: string) => void;
   fontSize: number;
   setFontSize: (v: number) => void;
-  textTransform: PlaygroundTextProps['textTransform'];
-  setTextTransform: (v: PlaygroundTextProps['textTransform']) => void;
+  fontWeight: number;
+  setFontWeight: (v: number) => void;
+  fontStyle: 'normal' | 'italic';
+  setFontStyle: (v: 'normal' | 'italic') => void;
+  textAlign: TextAlignType;
+  setTextAlign: (v: TextAlignType) => void;
+  textTransform: TextTransformType;
+  setTextTransform: (v: TextTransformType) => void;
+  textDecoration: TextDecorationType;
+  setTextDecoration: (v: TextDecorationType) => void;
   letterSpacing: string | 'normal';
   setLetterSpacing: (v: string | 'normal') => void;
   lineHeight: number;
   setLineHeight: (v: number) => void;
   color: string;
   setColor: (v: string) => void;
-  gradient: GradientConfig | null;
-  setGradient: (v: GradientConfig | null) => void;
+  gradient: PlaygroundGradientConfig | null;
+  setGradient: (v: PlaygroundGradientConfig | null) => void;
   opacity: number;
   setOpacity: (v: number) => void;
   strokeWidth: number;
   setStrokeWidth: (v: number) => void;
   strokeColor: string;
   setStrokeColor: (v: string) => void;
-  shadow: ShadowConfig | false;
-  setShadow: (v: ShadowConfig | false) => void;
+  shadow: PlaygroundShadowConfig | ShadowConfig[] | false;
+  setShadow: (v: PlaygroundShadowConfig | ShadowConfig[] | false) => void;
+  shadowMode: ShadowPresetMode;
+  setShadowMode: (v: ShadowPresetMode) => void;
+  animation: AnimationType;
+  setAnimation: (v: AnimationType) => void;
+  animationDuration: number;
+  setAnimationDuration: (v: number) => void;
+  animationDelay: number;
+  setAnimationDelay: (v: number) => void;
+  onReplay: () => void;
   rotation: number;
   setRotation: (v: number) => void;
   skew: SkewConfig;
   setSkew: (v: SkewConfig) => void;
+  padding: number;
+  setPadding: (v: number) => void;
 }
 
-const TAB_HINTS: Record<TabValue, string> = {
-  typography: 'Font, size and spacing',
-  colors: 'Solid fill, gradient and opacity',
-  effects: 'Stroke and drop shadow',
-  transform: 'Rotation and skew',
+const FLAT_BODY_STYLES: React.CSSProperties = {
+  border: 'none',
+  background: 'transparent',
+  boxShadow: 'none',
+  borderRadius: 0,
+  overflow: 'visible',
 };
-
-const PANEL_CLASS = 'px-4 py-5 sm:px-5';
 
 export const PlaygroundControlTabs: React.FC<PlaygroundControlTabsProps> = (
   props
-) => {
-  const [tab, setTab] = useState<TabValue>('typography');
-
-  return (
-    <Tabs
-      value={tab}
-      onValueChange={(value) => setTab(value as TabValue)}
-      className="min-w-0 overflow-hidden rounded-xl border border-border/45 bg-card/60"
+) => (
+  <div className="min-w-0 p-3.5">
+    <Stack
+      direction="row"
+      alignItems="center"
+      justifyContent="between"
+      className="mb-2.5"
     >
-      <div className="flex flex-col gap-2 border-b border-border/40 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-4">
-        <TabsList className="w-full sm:w-auto">
-          <TabsTrigger value="typography" className="flex-1 sm:flex-none">
-            <Type aria-hidden />
-            Type
-          </TabsTrigger>
-          <TabsTrigger value="colors" className="flex-1 sm:flex-none">
-            <Palette aria-hidden />
-            Colors
-          </TabsTrigger>
-          <TabsTrigger value="effects" className="flex-1 sm:flex-none">
-            <Sparkles aria-hidden />
-            Effects
-          </TabsTrigger>
-          <TabsTrigger value="transform" className="flex-1 sm:flex-none">
-            <Move3D aria-hidden />
-            3D
-          </TabsTrigger>
-        </TabsList>
-        <p className="text-xs text-muted-foreground">{TAB_HINTS[tab]}</p>
-      </div>
-
-      <TabsContent value="typography" className={PANEL_CLASS}>
+      <Text
+        size="xs"
+        variant="secondary"
+        className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+      >
+        Inspector
+      </Text>
+      <Badge variant="secondary" size="sm" className="text-[10px]">
+        33 props
+      </Badge>
+    </Stack>
+    <Tabs
+      size="sm"
+      aria-label="Text inspector controls"
+      bodyStyles={FLAT_BODY_STYLES}
+    >
+      <Tab label="Type" value="typography" className="p-0 pt-2.5">
         <PlaygroundTypographyTab
           fontFamily={props.fontFamily}
           setFontFamily={props.setFontFamily}
           fontSize={props.fontSize}
           setFontSize={props.setFontSize}
+          fontWeight={props.fontWeight}
+          setFontWeight={props.setFontWeight}
+          fontStyle={props.fontStyle}
+          setFontStyle={props.setFontStyle}
+          textAlign={props.textAlign}
+          setTextAlign={props.setTextAlign}
           textTransform={props.textTransform}
           setTextTransform={props.setTextTransform}
+          textDecoration={props.textDecoration}
+          setTextDecoration={props.setTextDecoration}
           letterSpacing={props.letterSpacing}
           setLetterSpacing={props.setLetterSpacing}
           lineHeight={props.lineHeight}
           setLineHeight={props.setLineHeight}
         />
-      </TabsContent>
+      </Tab>
 
-      <TabsContent value="colors" className={PANEL_CLASS}>
+      <Tab label="Color" value="colors" className="p-0 pt-2.5">
         <PlaygroundColorsTab
           color={props.color}
           setColor={props.setColor}
@@ -113,9 +133,9 @@ export const PlaygroundControlTabs: React.FC<PlaygroundControlTabsProps> = (
           opacity={props.opacity}
           setOpacity={props.setOpacity}
         />
-      </TabsContent>
+      </Tab>
 
-      <TabsContent value="effects" className={PANEL_CLASS}>
+      <Tab label="FX" value="effects" className="p-0 pt-2.5">
         <PlaygroundEffectsTab
           strokeWidth={props.strokeWidth}
           setStrokeWidth={props.setStrokeWidth}
@@ -123,17 +143,33 @@ export const PlaygroundControlTabs: React.FC<PlaygroundControlTabsProps> = (
           setStrokeColor={props.setStrokeColor}
           shadow={props.shadow}
           setShadow={props.setShadow}
+          shadowMode={props.shadowMode}
+          setShadowMode={props.setShadowMode}
         />
-      </TabsContent>
+      </Tab>
 
-      <TabsContent value="transform" className={PANEL_CLASS}>
+      <Tab label="Motion" value="motion" className="p-0 pt-2.5">
+        <PlaygroundMotionTab
+          animation={props.animation}
+          setAnimation={props.setAnimation}
+          animationDuration={props.animationDuration}
+          setAnimationDuration={props.setAnimationDuration}
+          animationDelay={props.animationDelay}
+          setAnimationDelay={props.setAnimationDelay}
+          onReplay={props.onReplay}
+        />
+      </Tab>
+
+      <Tab label="3D" value="transform" className="p-0 pt-2.5">
         <PlaygroundTransformTab
           rotation={props.rotation}
           setRotation={props.setRotation}
           skew={props.skew}
           setSkew={props.setSkew}
+          padding={props.padding}
+          setPadding={props.setPadding}
         />
-      </TabsContent>
+      </Tab>
     </Tabs>
-  );
-};
+  </div>
+);

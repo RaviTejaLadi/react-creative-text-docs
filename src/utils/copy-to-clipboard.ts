@@ -8,3 +8,4 @@ export const copyToClipboard = (text: string) => {
     button.textContent = originalText;
   }, 1500);
 };
+

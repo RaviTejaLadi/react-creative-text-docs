@@ -1,97 +1,129 @@
 import * as React from 'react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Slider } from '@/components/ui/slider';
-import { Switch } from '@/components/ui/switch';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 
-export const FieldLabel = Label;
-export const FieldInput = Input;
-export const FieldTextarea = Textarea;
-export const FieldSwitch = Switch;
+export const FieldLabel = React.forwardRef<
+  HTMLLabelElement,
+  React.LabelHTMLAttributes<HTMLLabelElement>
+>(({ className, ...props }, ref) => (
+  <label
+    ref={ref}
+    className={cn(
+      'text-xs font-medium leading-none text-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
+      className
+    )}
+    {...props}
+  />
+));
+FieldLabel.displayName = 'FieldLabel';
 
-type FieldSliderProps = {
-  value?: number | string;
-  min?: number | string;
-  max?: number | string;
-  step?: number | string;
+export const FieldInput = React.forwardRef<
+  HTMLInputElement,
+  React.InputHTMLAttributes<HTMLInputElement>
+>(({ className, type = 'text', ...props }, ref) => (
+  <input
+    ref={ref}
+    type={type}
+    className={cn(
+      'mac-control flex w-full px-2.5 py-1 transition-colors placeholder:text-muted-foreground/75 hover:bg-muted/35 focus-visible:border-primary focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45',
+      type === 'color' && 'cursor-pointer p-1',
+      className
+    )}
+    {...props}
+  />
+));
+FieldInput.displayName = 'FieldInput';
+
+export const FieldTextarea = React.forwardRef<
+  HTMLTextAreaElement,
+  React.TextareaHTMLAttributes<HTMLTextAreaElement>
+>(({ className, ...props }, ref) => (
+  <textarea
+    ref={ref}
+    className={cn(
+      'flex min-h-[34px] w-full resize-none rounded-[7px] border border-input bg-card px-2.5 py-1.5 text-[13px] font-medium text-foreground shadow-[var(--mac-shadow-xs)] transition-colors placeholder:text-muted-foreground/75 hover:bg-muted/30 focus-visible:border-primary focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45',
+      className
+    )}
+    {...props}
+  />
+));
+FieldTextarea.displayName = 'FieldTextarea';
+
+interface FieldSwitchProps {
+  id?: string;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+  disabled?: boolean;
+  'aria-label'?: string;
   className?: string;
-  onChange?: (event: { target: { value: string } }) => void;
-};
+}
 
-export function FieldSlider({
+export const FieldSwitch: React.FC<FieldSwitchProps> = ({
+  id,
+  checked,
+  onCheckedChange,
+  disabled,
+  'aria-label': ariaLabel,
+  className,
+}) => (
+  <label
+    className={cn(
+      'mac-switch',
+      disabled && 'cursor-not-allowed opacity-50',
+      className
+    )}
+  >
+    <input
+      id={id}
+      type="checkbox"
+      role="switch"
+      aria-checked={checked}
+      aria-label={ariaLabel}
+      checked={checked}
+      disabled={disabled}
+      onChange={(e) => onCheckedChange(e.target.checked)}
+    />
+    <span className="mac-switch-track" aria-hidden="true" />
+  </label>
+);
+
+interface FieldSliderProps {
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  onChange: (value: number) => void;
+  'aria-label'?: string;
+  id?: string;
+  className?: string;
+}
+
+export const FieldSlider: React.FC<FieldSliderProps> = ({
   value,
   min,
   max,
   step,
-  className,
   onChange,
-}: FieldSliderProps) {
+  'aria-label': ariaLabel,
+  id,
+  className,
+}) => {
+  const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
   return (
-    <Slider
-      min={Number(min)}
-      max={Number(max)}
-      step={Number(step)}
-      value={[Number(value)]}
-      onValueChange={([next]) => onChange?.({ target: { value: String(next) } })}
-      className={className}
+    <input
+      id={id}
+      type="range"
+      min={min}
+      max={max}
+      step={step}
+      value={value}
+      aria-label={ariaLabel}
+      onChange={(e) => onChange(Number(e.target.value))}
+      style={
+        {
+          '--range-progress': `${Math.max(0, Math.min(100, pct))}%`,
+        } as React.CSSProperties
+      }
+      className={cn('mac-range', className)}
     />
   );
-}
-
-type FieldSelectProps = {
-  value?: string;
-  onChange?: (event: { target: { value: string } }) => void;
-  className?: string;
-  children?: React.ReactNode;
-  'aria-label'?: string;
 };
-
-export function FieldSelect({
-  value,
-  onChange,
-  className,
-  children,
-  'aria-label': ariaLabel,
-}: FieldSelectProps) {
-  const items = React.Children.toArray(children).flatMap((child) => {
-    if (!React.isValidElement<{ value?: string; children?: React.ReactNode }>(child)) {
-      return [];
-    }
-    if (child.type !== 'option' || child.props.value == null) {
-      return [];
-    }
-    return [
-      {
-        value: String(child.props.value),
-        label: child.props.children,
-      },
-    ];
-  });
-
-  return (
-    <Select
-      value={value}
-      onValueChange={(next) => onChange?.({ target: { value: next } })}
-    >
-      <SelectTrigger className={cn('h-9', className)} aria-label={ariaLabel}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {items.map((item) => (
-          <SelectItem key={item.value} value={item.value}>
-            {item.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-}

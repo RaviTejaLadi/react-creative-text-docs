@@ -7,7 +7,7 @@ import {
   SwitchRow,
 } from './ControlPrimitives';
 import { OptionPills } from './OptionPills';
-import type { GradientConfig } from '../playground-types';
+import type { PlaygroundGradientConfig } from '../playground-types';
 import {
   setGradientFirstStop,
   setGradientLastStop,
@@ -16,8 +16,8 @@ import {
 interface PlaygroundColorsTabProps {
   color: string;
   setColor: (v: string) => void;
-  gradient: GradientConfig | null;
-  setGradient: (v: GradientConfig | null) => void;
+  gradient: PlaygroundGradientConfig | null;
+  setGradient: (v: PlaygroundGradientConfig | null) => void;
   opacity: number;
   setOpacity: (v: number) => void;
 }
@@ -30,10 +30,10 @@ export const PlaygroundColorsTab: React.FC<PlaygroundColorsTabProps> = ({
   opacity,
   setOpacity,
 }) => (
-  <div className="grid min-w-0 gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
+  <div className="grid min-w-0 gap-x-4 gap-y-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-1">
     <ColorField
       id="playground-text-color"
-      label="Text color"
+      label="Solid fill"
       value={color}
       onChange={setColor}
       fallback="#ffffff"
@@ -53,12 +53,18 @@ export const PlaygroundColorsTab: React.FC<PlaygroundColorsTabProps> = ({
     <SwitchRow
       id="gradient-toggle"
       label="Gradient fill"
-      hint="Overrides the solid color"
+      hint="Replaces solid color"
       checked={!!gradient}
       onCheckedChange={(checked) =>
         setGradient(
           checked
-            ? { colors: ['#6366f1', '#ec4899'], direction: 'horizontal' }
+            ? {
+                colors: ['#38bdf8', '#818cf8', '#f472b6'],
+                type: 'linear',
+                direction: 'horizontal',
+                angle: 120,
+                animated: false,
+              }
             : null
         )
       }
@@ -68,36 +74,82 @@ export const PlaygroundColorsTab: React.FC<PlaygroundColorsTabProps> = ({
       <SubPanel
         title={
           gradient.colors.length > 2
-            ? 'Gradient — editing first and last stop'
-            : 'Gradient stops'
+            ? `Gradient settings (${gradient.colors.length} stops — editing first & last)`
+            : 'Gradient settings'
         }
-        className="sm:col-span-2 xl:col-span-3"
+        className="sm:col-span-2 lg:col-span-1"
       >
-        <ColorField
-          id="gradient-start"
-          label="Start"
-          value={gradient.colors[0] ?? '#000000'}
-          onChange={(next) => setGradient(setGradientFirstStop(gradient, next))}
-        />
-        <ColorField
-          id="gradient-end"
-          label="End"
-          value={gradient.colors[gradient.colors.length - 1] ?? '#ffffff'}
-          onChange={(next) => setGradient(setGradientLastStop(gradient, next))}
-          fallback="#ffffff"
-        />
-        <ControlField label="Direction" className="sm:col-span-2">
+        <ControlField label="Gradient type">
           <OptionPills
-            aria-label="Gradient direction"
-            value={gradient.direction}
-            onChange={(direction) => setGradient({ ...gradient, direction })}
+            aria-label="Gradient type"
+            value={gradient.type}
+            onChange={(type) => setGradient({ ...gradient, type })}
             options={[
-              { value: 'horizontal', label: 'Horizontal' },
-              { value: 'vertical', label: 'Vertical' },
-              { value: 'diagonal', label: 'Diagonal' },
+              { value: 'linear', label: 'Linear' },
+              { value: 'radial', label: 'Radial' },
             ]}
           />
         </ControlField>
+
+        <ColorField
+          id="gradient-start"
+          label="Start stop"
+          value={gradient.colors[0] ?? '#38bdf8'}
+          onChange={(next) => setGradient(setGradientFirstStop(gradient, next))}
+          fallback="#38bdf8"
+        />
+
+        <ColorField
+          id="gradient-end"
+          label="End stop"
+          value={gradient.colors[gradient.colors.length - 1] ?? '#f472b6'}
+          onChange={(next) => setGradient(setGradientLastStop(gradient, next))}
+          fallback="#f472b6"
+        />
+
+        {gradient.type === 'linear' && (
+          <>
+            <ControlField label="Direction preset">
+              <OptionPills
+                aria-label="Gradient direction"
+                value={gradient.direction}
+                onChange={(direction) =>
+                  setGradient({ ...gradient, direction, angle: undefined })
+                }
+                options={[
+                  { value: 'horizontal', label: 'H' },
+                  { value: 'vertical', label: 'V' },
+                  { value: 'diagonal', label: '↘' },
+                  { value: 'diagonal-reverse', label: '↙' },
+                ]}
+              />
+            </ControlField>
+
+            <ControlField
+              label="Custom angle"
+              value={
+                gradient.angle !== undefined ? `${gradient.angle}°` : 'preset'
+              }
+            >
+              <NumberSlider
+                aria-label="Gradient angle"
+                value={gradient.angle ?? 90}
+                onChange={(angle) => setGradient({ ...gradient, angle })}
+                min={0}
+                max={360}
+                step={5}
+              />
+            </ControlField>
+          </>
+        )}
+
+        <SwitchRow
+          id="gradient-animated-toggle"
+          label="Animate gradient"
+          hint="Smooth SVG flow (respects reduced motion)"
+          checked={gradient.animated}
+          onCheckedChange={(animated) => setGradient({ ...gradient, animated })}
+        />
       </SubPanel>
     )}
   </div>
